@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peak Performance - Goals List View (Salesforce Wireframe)</title>
+    <style>
+        :root {
+            --sf-brand-primary: #0176d3;
+            --sf-brand-dark: #014486;
+            --sf-nav-bg: #1b2a4a;
+            --sf-overdue: #ea001e;
+            --sf-today: #fe9339;
+            --sf-upcoming: #2e844a;
+            --sf-border: #e5e5e5;
+            --sf-bg-light: #f3f3f3;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Salesforce Sans', Arial, sans-serif;
+            margin: 0;
+            background: #f3f3f3;
+            color: #181818;
+        }
+
+        /* === SALESFORCE GLOBAL HEADER === */
+        .sf-global-header {
+            background: var(--sf-nav-bg);
+            height: 48px;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .sf-global-header .app-name {
+            font-size: 16px;
+            font-weight: 700;
+            margin-left: 12px;
+        }
+
+        .sf-global-header .waffle-icon {
+            width: 24px;
+            height: 24px;
+            display: grid;
+            grid-template-columns: repeat(3, 6px);
+            grid-template-rows: repeat(3, 6px);
+            gap: 2px;
+        }
+
+        .sf-global-header .waffle-icon span {
+            background: rgba(255,255,255,0.8);
+            border-radius: 1px;
+        }
+
+        .sf-global-header .header-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .sf-global-header .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #5c6bc0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .sf-global-header .search-box {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 4px;
+            padding: 6px 12px;
+            color: white;
+            font-size: 13px;
+            width: 300px;
+        }
+
+        .sf-global-header .search-box::placeholder { color: rgba(255,255,255,0.6); }
+
+        /* Tab Bar */
+        .sf-tab-bar {
+            background: var(--sf-brand-primary);
+            height: 40px;
+            display: flex;
+            align-items: stretch;
+            padding: 0 16px;
+            position: fixed;
+            top: 48px;
+            left: 0;
+            right: 0;
+            z-index: 99;
+        }
+
+        .sf-tab-bar a {
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            border-bottom: 3px solid transparent;
+        }
+
+        .sf-tab-bar a:hover { color: white; background: rgba(255,255,255,0.1); }
+        .sf-tab-bar a.active { color: white; font-weight: 700; border-bottom-color: white; }
+
+        /* Main Content */
+        .sf-main {
+            margin-top: 88px;
+            padding: 16px 24px;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .wireframe-banner {
+            background: #fffde7;
+            border: 1px dashed #fbc02d;
+            border-radius: 4px;
+            padding: 8px 16px;
+            margin-bottom: 16px;
+            font-size: 12px;
+            color: #5d4037;
+            text-align: center;
+        }
+
+        /* Page Header */
+        .sf-page-header {
+            background: white;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sf-page-header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .sf-page-header .btn-primary {
+            background: var(--sf-brand-primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .sf-page-header .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .sf-page-header .btn-icon {
+            background: white;
+            border: 1px solid #c9c9c9;
+            border-radius: 4px;
+            padding: 7px 10px;
+            cursor: pointer;
+            color: #706e6b;
+            font-size: 13px;
+        }
+
+        /* View Tabs */
+        .sf-view-tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 16px;
+            border-bottom: 2px solid var(--sf-border);
+        }
+
+        .sf-view-tabs .view-tab {
+            padding: 10px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #706e6b;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            background: none;
+            border-top: none;
+            border-left: none;
+            border-right: none;
+        }
+
+        .sf-view-tabs .view-tab.active {
+            color: var(--sf-brand-primary);
+            border-bottom-color: var(--sf-brand-primary);
+        }
+
+        /* Goal Category Section */
+        .sf-category-section {
+            margin-bottom: 24px;
+        }
+
+        .sf-category-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .sf-category-header .cat-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: white;
+        }
+
+        .sf-category-header h2 {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .sf-category-header .cat-count {
+            background: #e5e5e5;
+            border-radius: 10px;
+            padding: 2px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #706e6b;
+        }
+
+        /* Goal Cards */
+        .sf-goal-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 12px;
+        }
+
+        .sf-goal-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            padding: 20px;
+            transition: box-shadow 0.15s, transform 0.15s;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+        }
+
+        .sf-goal-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            transform: translateY(-1px);
+        }
+
+        .sf-goal-card.career { border-left-color: #1565c0; }
+        .sf-goal-card.education { border-left-color: #6a1b9a; }
+        .sf-goal-card.health { border-left-color: #00838f; }
+        .sf-goal-card.finance { border-left-color: #2e7d32; }
+        .sf-goal-card.personal { border-left-color: #4527a0; }
+
+        .sf-goal-card .goal-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .sf-goal-card .goal-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #181818;
+            margin: 0;
+            line-height: 1.3;
+        }
+
+        .sf-goal-card .goal-status {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 12px;
+            white-space: nowrap;
+        }
+
+        .sf-goal-card .goal-status.on-track { background: #e6f5ea; color: var(--sf-upcoming); }
+        .sf-goal-card .goal-status.at-risk { background: #fef3e0; color: #b95c00; }
+        .sf-goal-card .goal-status.behind { background: #fce4e4; color: var(--sf-overdue); }
+
+        /* Progress Bar */
+        .sf-progress {
+            margin: 12px 0;
+        }
+
+        .sf-progress .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #706e6b;
+            margin-bottom: 6px;
+        }
+
+        .sf-progress .progress-bar {
+            height: 8px;
+            background: #e5e5e5;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .sf-progress .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        .sf-progress .progress-fill.green { background: var(--sf-upcoming); }
+        .sf-progress .progress-fill.orange { background: var(--sf-today); }
+        .sf-progress .progress-fill.red { background: var(--sf-overdue); }
+        .sf-progress .progress-fill.blue { background: var(--sf-brand-primary); }
+
+        /* Goal Meta */
+        .sf-goal-card .goal-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #706e6b;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #f3f3f3;
+        }
+
+        .sf-goal-card .goal-meta .tasks-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sf-goal-card .goal-meta .task-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .sf-goal-card .goal-meta .task-dot.overdue { background: var(--sf-overdue); }
+        .sf-goal-card .goal-meta .task-dot.active { background: var(--sf-brand-primary); }
+
+        .sf-goal-card .goal-due {
+            font-size: 12px;
+            color: #706e6b;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Global Header -->
+<div class="sf-global-header">
+    <div class="waffle-icon">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+    </div>
+    <span class="app-name">Peak Performance Tracker</span>
+    <input type="text" class="search-box" placeholder="Search tasks, goals, habits...">
+    <div class="header-right">
+        <span style="cursor:pointer;">&#x1f514;</span>
+        <span style="cursor:pointer;">&#x2753;</span>
+        <span style="cursor:pointer;">&#x2699;</span>
+        <div class="avatar">BT</div>
+    </div>
+</div>
+
+<!-- Tab Bar -->
+<div class="sf-tab-bar">
+    <a href="01-tasks-view.html">Home</a>
+    <a href="04-dashboard-view.html">Dashboard</a>
+    <a href="03-goals-list-view.html" class="active">Goals</a>
+    <a href="01-tasks-view.html">Tasks</a>
+    <a href="#">Habits</a>
+    <a href="#">Vision Board</a>
+    <a href="#">Journal</a>
+    <a href="#">Reports</a>
+</div>
+
+<!-- Main Content -->
+<div class="sf-main">
+    <div class="wireframe-banner">
+        &#128204; WIREFRAME: Salesforce Lightning Experience &mdash; Goals List View (Card Layout by Category)
+    </div>
+
+    <!-- Page Header -->
+    <div class="sf-page-header">
+        <h1>My Goals</h1>
+        <div class="header-actions">
+            <button class="btn-icon" title="Card View">&#9638;</button>
+            <button class="btn-icon" title="List View">&#9776;</button>
+            <select style="padding:6px 10px; border:1px solid #c9c9c9; border-radius:4px; font-size:12px;">
+                <option>All Categories</option>
+                <option>Career &amp; Work</option>
+                <option>Education &amp; Learning</option>
+                <option>Health &amp; Fitness</option>
+                <option>Finance &amp; Wealth</option>
+            </select>
+            <button class="btn-primary">+ New Goal</button>
+        </div>
+    </div>
+
+    <!-- View Tabs -->
+    <div class="sf-view-tabs">
+        <button class="view-tab active">By Category</button>
+        <button class="view-tab">All Goals</button>
+        <button class="view-tab">On Track</button>
+        <button class="view-tab">At Risk</button>
+        <button class="view-tab">Completed</button>
+    </div>
+
+    <!-- =============================== -->
+    <!-- CAREER & WORK                   -->
+    <!-- =============================== -->
+    <div class="sf-category-section">
+        <div class="sf-category-header">
+            <div class="cat-icon" style="background:#1565c0;">&#128188;</div>
+            <h2>Career &amp; Work</h2>
+            <span class="cat-count">3 goals</span>
+        </div>
+        <div class="sf-goal-cards">
+            <div class="sf-goal-card career">
+                <div class="goal-header">
+                    <h3 class="goal-title">Get promoted to Senior Manager</h3>
+                    <span class="goal-status on-track">On Track</span>
+                </div>
+                <div class="sf-progress">
+                    <div class="progress-header">
+                        <span>Progress</span>
+                        <span>75%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill green" style="width:75%;"></div>
+                    </div>
+                </div>
+                <div class="goal-meta">
+                    <div class="tasks-info">
+                        <span class="task-dot overdue"></span> 3 overdue
+                        &nbsp;&bull;&nbsp;
+                        <span class="task-dot active"></span> 5 active
+                    </div>
+                    <span class="goal-due">Due: Jun 30, 2026</span>
+                </div>
+            </div>
+
+            <div class="sf-goal-card career">
+                <div class="goal-header">
+                    <h3 class="goal-title">Complete Salesforce certification</h3>
+                    <span class="goal-status at-risk">At Risk</span>
+                </div>
+                <div class="sf-progress">
+                    <div class="progress-header">
+                        <span>Progress</span>
+                        <span>45%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill orange" style="width:45%;"></div>
+                    </div>
+                </div>
+                <div class="goal-meta">
+                    <div class="tasks-info">
+                        <span class="task-dot overdue"></span> 1 overdue
+                        &nbsp;&bull;&nbsp;
+                        <span class="task-dot active"></span> 4 active
+                    </div>
+                    <span class="goal-due">Due: Mar 31, 2026</span>
+                </div>
+            </div>
+
+            <div class="sf-goal-card career">
+                <div class="goal-header">
+                    <h3 class="goal-title">Improve presentation skills</h3>
+                    <span class="goal-status behind">Behind</span>
+                </div>
+                <div class="sf-progress">
+                    <div class="progress-header">
+                        <span>Progress</span>
+                        <span>20%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill red" style="width:20%;"></div>
+                    </div>
+                </div>
+                <div class="goal-meta">
+                    <div class="tasks-info">
+                        <span class="task-dot overdue"></span> 2 overdue
+                        &nbsp;&bull;&nbsp;
+                        <span class="task-dot active"></span> 3 active
+                    </div>
+                    <span class="goal-due">Due: Sep 30, 2026</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =============================== -->
+    <!-- EDUCATION & LEARNING            -->
+    <!-- =============================== -->
+    <div class="sf-category-section">
+        <div class="sf-category-header">
+            <div class="cat-icon" style="background:#6a1b9a;">&#127891;</div>
+            <h2>Education &amp; Learning</h2>
+            <span class="cat-count">2 goals</span>
+        </div>
+        <div class="sf-goal-cards">
+            <div class="sf-goal-card education">
+                <div class="goal-header">
+                    <h3 class="goal-title">Learn Lightning Web Components</h3>
+                    <span class="goal-status at-risk">At Risk</span>
+                </div>
+                <div class="sf-progress">
+                    <div class="progress-header">
+                        <span>Progress</span>
+                        <span>50%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill orange" style="width:50%;"></div>
+                    </div>
+                </div>
+                <div class="goal-meta">
+                    <div class="tasks-info">
+                        <span class="task-dot overdue"></span> 2 overdue
+                        &nbsp;&bull;&nbsp;
+                        <span class="task-dot active"></span> 3 active
+                    </div>
+                    <span class="goal-due">Due: Apr 15, 2026</span>
+                </div>
+            </div>
+
+            <div class="sf-goal-card education">
+                <div class="goal-header">
+                    <h3 class="goal-title">Read 24 books this year</h3>
+                    <span class="goal-status on-track">On Track</span>
+                </div>
+                <div class="sf-progress">
+                    <div class="progress-header">
+                        <span>Progress</span>
+                        <span>12%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill green" style="width:12%;"></div>
+                    </div>
+                </div>
+                <div class="goal-meta">
+                    <div class="tasks-info">
+                        <span class="task-dot active"></span> 2 active
+                    </div>
+                    <span class="goal-due">Due: Dec 31, 2026</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =============================== -->
+    <!-- HEALTH & FITNESS                -->
+    <!-- =============================== -->
+    <div class="sf-category-section">
+        <div class="sf-category-header">
+            <div class="cat-icon" style="background:#00838f;">&#128170;</div>
+            <h2>Health &amp; Fitness</h2>
+            <span class="cat-count">2 goals</span>
+        </div>
+        <div class="sf-goal-cards">
+            <div class="sf-goal-card health">
+                <div class="goal-header">
+                    <h3 class="goal-title">Run a half marathon</h3>
+                    <span class="goal-status on-track">On Track</span>
+                </div>
+                <div class="sf-progress">
+                    <div class="progress-header">
+                        <span>Progress</span>
+                        <span>55%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill green" style="width:55%;"></div>
+                    </div>
+                </div>
+                <div class="goal-meta">
+                    <div class="tasks-info">
+                        <span class="task-dot overdue"></span> 1 overdue
+                        &nbsp;&bull;&nbsp;
+                        <span class="task-dot active"></span> 4 active
+                    </div>
+                    <span class="goal-due">Due: May 15, 2026</span>
+                </div>
+            </div>
+
+            <div class="sf-goal-card health">
+                <div class="goal-header">
+                    <h3 class="goal-title">Meditate daily for 6 months</h3>
+                    <span class="goal-status on-track">On Track</span>
+                </div>
+                <div class="sf-progress">
+                    <div class="progress-header">
+                        <span>Progress</span>
+                        <span>78%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill green" style="width:78%;"></div>
+                    </div>
+                </div>
+                <div class="goal-meta">
+                    <div class="tasks-info">
+                        <span class="task-dot active"></span> 1 active (daily)
+                    </div>
+                    <span class="goal-due">Due: Mar 1, 2026</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =============================== -->
+    <!-- FINANCE & WEALTH                -->
+    <!-- =============================== -->
+    <div class="sf-category-section">
+        <div class="sf-category-header">
+            <div class="cat-icon" style="background:#2e7d32;">&#128176;</div>
+            <h2>Finance &amp; Wealth</h2>
+            <span class="cat-count">3 goals</span>
+        </div>
+        <div class="sf-goal-cards">
+            <div class="sf-goal-card finance">
+                <div class="goal-header">
+                    <h3 class="goal-title">Build emergency fund ($10,000)</h3>
+                    <span class="goal-status on-track">On Track</span>
+                </div>
+                <div class="sf-progress">
+                    <div class="progress-header">
+                        <span>Progress</span>
+                        <span>62%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill green" style="width:62%;"></div>
+                    </div>
+                </div>
+                <div class="goal-meta">
+                    <div class="tasks-info">
+                        <span class="task-dot overdue"></span> 1 overdue
+                        &nbsp;&bull;&nbsp;
+                        <span class="task-dot active"></span> 2 active
+                    </div>
+                    <span class="goal-due">Due: Aug 31, 2026</span>
+                </div>
+            </div>
+
+            <div class="sf-goal-card finance">
+                <div class="goal-header">
+                    <h3 class="goal-title">Max out 401(k) contributions</h3>
+                    <span class="goal-status on-track">On Track</span>
+                </div>
+                <div class="sf-progress">
+                    <div class="progress-header">
+                        <span>Progress</span>
+                        <span>8%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill blue" style="width:8%;"></div>
+                    </div>
+                </div>
+                <div class="goal-meta">
+                    <div class="tasks-info">
+                        <span class="task-dot active"></span> 1 active
+                    </div>
+                    <span class="goal-due">Due: Dec 31, 2026</span>
+                </div>
+            </div>
+
+            <div class="sf-goal-card finance">
+                <div class="goal-header">
+                    <h3 class="goal-title">Create monthly budget tracker</h3>
+                    <span class="goal-status on-track">On Track</span>
+                </div>
+                <div class="sf-progress">
+                    <div class="progress-header">
+                        <span>Progress</span>
+                        <span>90%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill green" style="width:90%;"></div>
+                    </div>
+                </div>
+                <div class="goal-meta">
+                    <div class="tasks-info">
+                        <span class="task-dot active"></span> 1 active
+                    </div>
+                    <span class="goal-due">Due: Feb 28, 2026</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

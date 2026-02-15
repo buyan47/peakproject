@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peak Performance - Dashboard (Salesforce Wireframe)</title>
+    <style>
+        :root {
+            --sf-brand-primary: #0176d3;
+            --sf-brand-dark: #014486;
+            --sf-nav-bg: #1b2a4a;
+            --sf-overdue: #ea001e;
+            --sf-today: #fe9339;
+            --sf-upcoming: #2e844a;
+            --sf-border: #e5e5e5;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Salesforce Sans', Arial, sans-serif;
+            margin: 0;
+            background: #f3f3f3;
+            color: #181818;
+        }
+
+        /* Header */
+        .sf-global-header {
+            background: var(--sf-nav-bg);
+            height: 48px;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            color: white;
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .sf-global-header .app-name { font-size: 16px; font-weight: 700; margin-left: 12px; }
+
+        .sf-global-header .waffle-icon {
+            width: 24px; height: 24px;
+            display: grid;
+            grid-template-columns: repeat(3, 6px);
+            grid-template-rows: repeat(3, 6px);
+            gap: 2px;
+        }
+
+        .sf-global-header .waffle-icon span { background: rgba(255,255,255,0.8); border-radius: 1px; }
+
+        .sf-global-header .header-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+
+        .sf-global-header .avatar {
+            width: 32px; height: 32px; border-radius: 50%; background: #5c6bc0;
+            display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600;
+        }
+
+        .sf-global-header .search-box {
+            background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 4px; padding: 6px 12px; color: white; font-size: 13px; width: 300px;
+        }
+
+        .sf-global-header .search-box::placeholder { color: rgba(255,255,255,0.6); }
+
+        /* Tab Bar */
+        .sf-tab-bar {
+            background: var(--sf-brand-primary);
+            height: 40px;
+            display: flex;
+            align-items: stretch;
+            padding: 0 16px;
+            position: fixed;
+            top: 48px; left: 0; right: 0;
+            z-index: 99;
+        }
+
+        .sf-tab-bar a {
+            color: rgba(255,255,255,0.85); text-decoration: none; font-size: 13px;
+            font-weight: 500; padding: 0 16px; display: flex; align-items: center;
+            border-bottom: 3px solid transparent;
+        }
+
+        .sf-tab-bar a:hover { color: white; background: rgba(255,255,255,0.1); }
+        .sf-tab-bar a.active { color: white; font-weight: 700; border-bottom-color: white; }
+
+        /* Main */
+        .sf-main {
+            margin-top: 88px;
+            padding: 16px 24px;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .wireframe-banner {
+            background: #fffde7; border: 1px dashed #fbc02d; border-radius: 4px;
+            padding: 8px 16px; margin-bottom: 16px; font-size: 12px; color: #5d4037; text-align: center;
+        }
+
+        /* Welcome Banner */
+        .sf-welcome {
+            background: linear-gradient(135deg, #1565c0 0%, #0d47a1 100%);
+            border-radius: 8px;
+            padding: 24px 32px;
+            margin-bottom: 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sf-welcome h1 { font-size: 22px; font-weight: 700; margin: 0 0 6px 0; }
+        .sf-welcome p { font-size: 14px; margin: 0; opacity: 0.9; }
+
+        .sf-welcome .welcome-stats {
+            display: flex;
+            gap: 24px;
+        }
+
+        .sf-welcome .welcome-stat {
+            text-align: center;
+        }
+
+        .sf-welcome .welcome-stat .val {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .sf-welcome .welcome-stat .lbl {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.8;
+        }
+
+        /* Dashboard Grid */
+        .sf-dash-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 16px;
+        }
+
+        .sf-dash-grid.three-col {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        /* Card Component */
+        .sf-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .sf-card-header {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--sf-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sf-card-header h2 {
+            font-size: 15px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .sf-card-header .card-action {
+            font-size: 12px;
+            color: var(--sf-brand-primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .sf-card-body {
+            padding: 16px 20px;
+        }
+
+        /* Summary Cards Row */
+        .sf-summary-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .sf-summary-item {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            padding: 20px;
+            text-align: center;
+            border-top: 3px solid transparent;
+        }
+
+        .sf-summary-item.goals { border-top-color: var(--sf-brand-primary); }
+        .sf-summary-item.tasks { border-top-color: var(--sf-today); }
+        .sf-summary-item.overdue { border-top-color: var(--sf-overdue); }
+        .sf-summary-item.completed { border-top-color: var(--sf-upcoming); }
+
+        .sf-summary-item .val {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .sf-summary-item .val.blue { color: var(--sf-brand-primary); }
+        .sf-summary-item .val.orange { color: var(--sf-today); }
+        .sf-summary-item .val.red { color: var(--sf-overdue); }
+        .sf-summary-item .val.green { color: var(--sf-upcoming); }
+
+        .sf-summary-item .lbl {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #706e6b;
+            margin-top: 4px;
+        }
+
+        /* Today's Tasks List */
+        .sf-task-mini {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f3f3f3;
+        }
+
+        .sf-task-mini:last-child { border-bottom: none; }
+
+        .sf-task-mini .checkbox {
+            width: 18px; height: 18px;
+            border: 2px solid #c9c9c9;
+            border-radius: 3px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .sf-task-mini .task-text {
+            flex: 1;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .sf-task-mini .task-text .goal-ref {
+            font-size: 11px;
+            color: #706e6b;
+            display: block;
+        }
+
+        .sf-task-mini .task-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 3px;
+        }
+
+        .sf-task-mini .task-badge.high { background: #fce4e4; color: var(--sf-overdue); }
+        .sf-task-mini .task-badge.medium { background: #fef3e0; color: #b95c00; }
+        .sf-task-mini .task-badge.low { background: #e6f5ea; color: var(--sf-upcoming); }
+
+        /* Goal Progress Mini Cards */
+        .sf-goal-mini {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f3f3f3;
+        }
+
+        .sf-goal-mini:last-child { border-bottom: none; }
+
+        .sf-goal-mini .goal-icon {
+            width: 36px; height: 36px;
+            border-radius: 6px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; color: white; flex-shrink: 0;
+        }
+
+        .sf-goal-mini .goal-info { flex: 1; }
+
+        .sf-goal-mini .goal-name {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .sf-goal-mini .mini-progress {
+            height: 6px;
+            background: #e5e5e5;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .sf-goal-mini .mini-progress-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        .sf-goal-mini .goal-pct {
+            font-size: 13px;
+            font-weight: 700;
+            color: #3e3e3c;
+            width: 40px;
+            text-align: right;
+        }
+
+        /* Category Donut Chart Placeholder */
+        .sf-donut-placeholder {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            margin: 16px auto;
+            position: relative;
+            background: conic-gradient(
+                #1565c0 0deg 90deg,
+                #6a1b9a 90deg 140deg,
+                #00838f 140deg 200deg,
+                #2e7d32 200deg 270deg,
+                #e65100 270deg 300deg,
+                #4527a0 300deg 340deg,
+                #ad1457 340deg 360deg
+            );
+        }
+
+        .sf-donut-placeholder::after {
+            content: '';
+            position: absolute;
+            top: 35px; left: 35px; right: 35px; bottom: 35px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .sf-donut-center {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+            text-align: center;
+        }
+
+        .sf-donut-center .total { font-size: 24px; font-weight: 700; }
+        .sf-donut-center .total-lbl { font-size: 10px; color: #706e6b; text-transform: uppercase; }
+
+        .sf-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 12px;
+        }
+
+        .sf-legend .legend-item {
+            display: flex; align-items: center; gap: 4px; font-size: 11px; color: #3e3e3c;
+        }
+
+        .sf-legend .legend-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+        }
+
+        /* Streak / Habit Tracker Mini */
+        .sf-habit-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 0;
+            border-bottom: 1px solid #f3f3f3;
+        }
+
+        .sf-habit-row:last-child { border-bottom: none; }
+
+        .sf-habit-row .habit-name {
+            font-size: 13px;
+            font-weight: 500;
+            width: 140px;
+            flex-shrink: 0;
+        }
+
+        .sf-habit-row .streak-dots {
+            display: flex;
+            gap: 3px;
+            flex: 1;
+        }
+
+        .sf-habit-row .streak-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 2px;
+            background: #e5e5e5;
+        }
+
+        .sf-habit-row .streak-dot.done { background: var(--sf-upcoming); }
+        .sf-habit-row .streak-dot.missed { background: #fce4e4; }
+        .sf-habit-row .streak-dot.today { background: var(--sf-today); border: 1px solid #e68900; }
+
+        .sf-habit-row .streak-count {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--sf-upcoming);
+            width: 50px;
+            text-align: right;
+        }
+
+        /* Recent Activity */
+        .sf-activity-mini {
+            padding: 8px 0;
+            border-bottom: 1px solid #f3f3f3;
+            display: flex;
+            gap: 10px;
+        }
+
+        .sf-activity-mini:last-child { border-bottom: none; }
+
+        .sf-activity-mini .act-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            margin-top: 5px; flex-shrink: 0;
+        }
+
+        .sf-activity-mini .act-text { font-size: 12px; color: #3e3e3c; }
+        .sf-activity-mini .act-text .act-time { color: #706e6b; font-size: 11px; }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="sf-global-header">
+    <div class="waffle-icon">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+    </div>
+    <span class="app-name">Peak Performance Tracker</span>
+    <input type="text" class="search-box" placeholder="Search tasks, goals, habits...">
+    <div class="header-right">
+        <span style="cursor:pointer;">&#x1f514;</span>
+        <span style="cursor:pointer;">&#x2753;</span>
+        <span style="cursor:pointer;">&#x2699;</span>
+        <div class="avatar">BT</div>
+    </div>
+</div>
+
+<!-- Tab Bar -->
+<div class="sf-tab-bar">
+    <a href="01-tasks-view.html">Home</a>
+    <a href="04-dashboard-view.html" class="active">Dashboard</a>
+    <a href="03-goals-list-view.html">Goals</a>
+    <a href="01-tasks-view.html">Tasks</a>
+    <a href="#">Habits</a>
+    <a href="#">Vision Board</a>
+    <a href="#">Journal</a>
+    <a href="#">Reports</a>
+</div>
+
+<!-- Main -->
+<div class="sf-main">
+    <div class="wireframe-banner">
+        &#128204; WIREFRAME: Salesforce Lightning Experience &mdash; Dashboard Home (Overview)
+    </div>
+
+    <!-- Welcome Banner -->
+    <div class="sf-welcome">
+        <div>
+            <h1>Good morning, Buyan!</h1>
+            <p>Here&rsquo;s your performance snapshot for today.</p>
+        </div>
+        <div class="welcome-stats">
+            <div class="welcome-stat">
+                <div class="val">3</div>
+                <div class="lbl">Due Today</div>
+            </div>
+            <div class="welcome-stat">
+                <div class="val">8</div>
+                <div class="lbl">Overdue</div>
+            </div>
+            <div class="welcome-stat">
+                <div class="val">16</div>
+                <div class="lbl">Goals Active</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Summary Row -->
+    <div class="sf-summary-row">
+        <div class="sf-summary-item goals">
+            <div class="val blue">16</div>
+            <div class="lbl">Active Goals</div>
+        </div>
+        <div class="sf-summary-item tasks">
+            <div class="val orange">23</div>
+            <div class="lbl">Active Tasks</div>
+        </div>
+        <div class="sf-summary-item overdue">
+            <div class="val red">8</div>
+            <div class="lbl">Overdue Items</div>
+        </div>
+        <div class="sf-summary-item completed">
+            <div class="val green">47</div>
+            <div class="lbl">Completed This Month</div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Grid -->
+    <div class="sf-dash-grid">
+
+        <!-- Left Column -->
+        <div>
+            <!-- Today's Tasks -->
+            <div class="sf-card" style="margin-bottom:16px;">
+                <div class="sf-card-header">
+                    <h2>Today&rsquo;s Tasks</h2>
+                    <a href="01-tasks-view.html" class="card-action">View All Tasks &rarr;</a>
+                </div>
+                <div class="sf-card-body">
+                    <div class="sf-task-mini">
+                        <div class="checkbox"></div>
+                        <div class="task-text">
+                            Morning meditation &mdash; 20 minutes
+                            <span class="goal-ref">Health &amp; Fitness &bull; Meditate daily</span>
+                        </div>
+                        <span class="task-badge medium">MED</span>
+                    </div>
+                    <div class="sf-task-mini">
+                        <div class="checkbox"></div>
+                        <div class="task-text">
+                            Weekly 1:1 with direct reports
+                            <span class="goal-ref">Career &amp; Work &bull; Get promoted</span>
+                        </div>
+                        <span class="task-badge high">HIGH</span>
+                    </div>
+                    <div class="sf-task-mini">
+                        <div class="checkbox"></div>
+                        <div class="task-text">
+                            Read chapter 5 of &ldquo;Atomic Habits&rdquo;
+                            <span class="goal-ref">Education &bull; Read 24 books</span>
+                        </div>
+                        <span class="task-badge low">LOW</span>
+                    </div>
+
+                    <div style="padding:12px 0 4px; border-top:1px solid #f3f3f3; margin-top:8px;">
+                        <div style="font-size:12px; font-weight:700; color:var(--sf-overdue); margin-bottom:8px;">
+                            Overdue (8 tasks)
+                        </div>
+                        <div class="sf-task-mini">
+                            <div class="checkbox"></div>
+                            <div class="task-text">
+                                Follow up with marketing team on Q1 campaign
+                                <span class="goal-ref" style="color:var(--sf-overdue);">Overdue: Jan 9</span>
+                            </div>
+                            <span class="task-badge high">HIGH</span>
+                        </div>
+                        <div class="sf-task-mini">
+                            <div class="checkbox"></div>
+                            <div class="task-text">
+                                Review annual performance self-assessment
+                                <span class="goal-ref" style="color:var(--sf-overdue);">Overdue: Jan 12</span>
+                            </div>
+                            <span class="task-badge high">HIGH</span>
+                        </div>
+                        <div style="text-align:center; padding:8px; font-size:12px;">
+                            <a href="01-tasks-view.html" style="color:var(--sf-brand-primary); text-decoration:none; font-weight:600;">
+                                View 6 more overdue tasks &rarr;
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Habit Streaks -->
+            <div class="sf-card" style="margin-bottom:16px;">
+                <div class="sf-card-header">
+                    <h2>Habit Streaks (Last 14 Days)</h2>
+                    <a href="#" class="card-action">View All &rarr;</a>
+                </div>
+                <div class="sf-card-body">
+                    <div style="display:flex; gap:3px; margin-bottom:8px; padding-left:148px;">
+                        <span style="width:14px; text-align:center; font-size:9px; color:#706e6b;">S</span>
+                        <span style="width:14px; text-align:center; font-size:9px; color:#706e6b;">M</span>
+                        <span style="width:14px; text-align:center; font-size:9px; color:#706e6b;">T</span>
+                        <span style="width:14px; text-align:center; font-size:9px; color:#706e6b;">W</span>
+                        <span style="width:14px; text-align:center; font-size:9px; color:#706e6b;">T</span>
+                        <span style="width:14px; text-align:center; font-size:9px; color:#706e6b;">F</span>
+                        <span style="width:14px; text-align:center; font-size:9px; color:#706e6b;">S</span>
+                        <span style="width:14px; text-align:center; font-size:9px; color:#706e6b;">S</span>
+                        <span style="width:14px; text-align:center; font-size:9px; color:#706e6b;">M</span>
+                        <span style="width:14px; text-align:center; font-size:9px; color:#706e6b;">T</span>
+                        <span style="width:14px; text-align:center; font-size:9px; color:#706e6b;">W</span>
+                        <span style="width:14px; text-align:center; font-size:9px; color:#706e6b;">T</span>
+                        <span style="width:14px; text-align:center; font-size:9px; color:#706e6b;">F</span>
+                        <span style="width:14px; text-align:center; font-size:9px; color:#706e6b;">S</span>
+                    </div>
+                    <div class="sf-habit-row">
+                        <div class="habit-name">Meditation</div>
+                        <div class="streak-dots">
+                            <div class="streak-dot done"></div><div class="streak-dot done"></div>
+                            <div class="streak-dot done"></div><div class="streak-dot done"></div>
+                            <div class="streak-dot done"></div><div class="streak-dot done"></div>
+                            <div class="streak-dot done"></div><div class="streak-dot done"></div>
+                            <div class="streak-dot done"></div><div class="streak-dot done"></div>
+                            <div class="streak-dot done"></div><div class="streak-dot done"></div>
+                            <div class="streak-dot done"></div><div class="streak-dot today"></div>
+                        </div>
+                        <div class="streak-count">13 days</div>
+                    </div>
+                    <div class="sf-habit-row">
+                        <div class="habit-name">Exercise</div>
+                        <div class="streak-dots">
+                            <div class="streak-dot done"></div><div class="streak-dot"></div>
+                            <div class="streak-dot done"></div><div class="streak-dot done"></div>
+                            <div class="streak-dot"></div><div class="streak-dot done"></div>
+                            <div class="streak-dot done"></div><div class="streak-dot done"></div>
+                            <div class="streak-dot"></div><div class="streak-dot done"></div>
+                            <div class="streak-dot done"></div><div class="streak-dot"></div>
+                            <div class="streak-dot done"></div><div class="streak-dot today"></div>
+                        </div>
+                        <div class="streak-count">2 days</div>
+                    </div>
+                    <div class="sf-habit-row">
+                        <div class="habit-name">Reading</div>
+                        <div class="streak-dots">
+                            <div class="streak-dot done"></div><div class="streak-dot done"></div>
+                            <div class="streak-dot done"></div><div class="streak-dot missed"></div>
+                            <div class="streak-dot done"></div><div class="streak-dot done"></div>
+                            <div class="streak-dot done"></div><div class="streak-dot done"></div>
+                            <div class="streak-dot done"></div><div class="streak-dot missed"></div>
+                            <div class="streak-dot done"></div><div class="streak-dot done"></div>
+                            <div class="streak-dot done"></div><div class="streak-dot today"></div>
+                        </div>
+                        <div class="streak-count">3 days</div>
+                    </div>
+                    <div class="sf-habit-row">
+                        <div class="habit-name">Journal</div>
+                        <div class="streak-dots">
+                            <div class="streak-dot done"></div><div class="streak-dot done"></div>
+                            <div class="streak-dot missed"></div><div class="streak-dot done"></div>
+                            <div class="streak-dot done"></div><div class="streak-dot done"></div>
+                            <div class="streak-dot missed"></div><div class="streak-dot done"></div>
+                            <div class="streak-dot done"></div><div class="streak-dot done"></div>
+                            <div class="streak-dot done"></div><div class="streak-dot done"></div>
+                            <div class="streak-dot done"></div><div class="streak-dot today"></div>
+                        </div>
+                        <div class="streak-count">5 days</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div>
+            <!-- Goal Progress -->
+            <div class="sf-card" style="margin-bottom:16px;">
+                <div class="sf-card-header">
+                    <h2>Goal Progress</h2>
+                    <a href="03-goals-list-view.html" class="card-action">All Goals &rarr;</a>
+                </div>
+                <div class="sf-card-body">
+                    <div class="sf-goal-mini">
+                        <div class="goal-icon" style="background:#1565c0;">&#128188;</div>
+                        <div class="goal-info">
+                            <div class="goal-name">Get promoted to Senior Manager</div>
+                            <div class="mini-progress">
+                                <div class="mini-progress-fill" style="width:75%; background:var(--sf-upcoming);"></div>
+                            </div>
+                        </div>
+                        <div class="goal-pct">75%</div>
+                    </div>
+                    <div class="sf-goal-mini">
+                        <div class="goal-icon" style="background:#00838f;">&#128170;</div>
+                        <div class="goal-info">
+                            <div class="goal-name">Meditate daily for 6 months</div>
+                            <div class="mini-progress">
+                                <div class="mini-progress-fill" style="width:78%; background:var(--sf-upcoming);"></div>
+                            </div>
+                        </div>
+                        <div class="goal-pct">78%</div>
+                    </div>
+                    <div class="sf-goal-mini">
+                        <div class="goal-icon" style="background:#2e7d32;">&#128176;</div>
+                        <div class="goal-info">
+                            <div class="goal-name">Build emergency fund ($10K)</div>
+                            <div class="mini-progress">
+                                <div class="mini-progress-fill" style="width:62%; background:var(--sf-upcoming);"></div>
+                            </div>
+                        </div>
+                        <div class="goal-pct">62%</div>
+                    </div>
+                    <div class="sf-goal-mini">
+                        <div class="goal-icon" style="background:#00838f;">&#127939;</div>
+                        <div class="goal-info">
+                            <div class="goal-name">Run a half marathon</div>
+                            <div class="mini-progress">
+                                <div class="mini-progress-fill" style="width:55%; background:var(--sf-today);"></div>
+                            </div>
+                        </div>
+                        <div class="goal-pct">55%</div>
+                    </div>
+                    <div class="sf-goal-mini">
+                        <div class="goal-icon" style="background:#6a1b9a;">&#127891;</div>
+                        <div class="goal-info">
+                            <div class="goal-name">Learn Lightning Web Components</div>
+                            <div class="mini-progress">
+                                <div class="mini-progress-fill" style="width:50%; background:var(--sf-today);"></div>
+                            </div>
+                        </div>
+                        <div class="goal-pct">50%</div>
+                    </div>
+                    <div class="sf-goal-mini">
+                        <div class="goal-icon" style="background:#1565c0;">&#128196;</div>
+                        <div class="goal-info">
+                            <div class="goal-name">Complete Salesforce certification</div>
+                            <div class="mini-progress">
+                                <div class="mini-progress-fill" style="width:45%; background:var(--sf-today);"></div>
+                            </div>
+                        </div>
+                        <div class="goal-pct">45%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goals by Category (Donut) -->
+            <div class="sf-card" style="margin-bottom:16px;">
+                <div class="sf-card-header">
+                    <h2>Goals by Category</h2>
+                </div>
+                <div class="sf-card-body" style="text-align:center;">
+                    <div class="sf-donut-placeholder">
+                        <div class="sf-donut-center">
+                            <div class="total">16</div>
+                            <div class="total-lbl">Goals</div>
+                        </div>
+                    </div>
+                    <div class="sf-legend">
+                        <div class="legend-item"><div class="legend-dot" style="background:#1565c0;"></div> Career (3)</div>
+                        <div class="legend-item"><div class="legend-dot" style="background:#6a1b9a;"></div> Education (2)</div>
+                        <div class="legend-item"><div class="legend-dot" style="background:#00838f;"></div> Health (2)</div>
+                        <div class="legend-item"><div class="legend-dot" style="background:#2e7d32;"></div> Finance (3)</div>
+                        <div class="legend-item"><div class="legend-dot" style="background:#e65100;"></div> Fun (1)</div>
+                        <div class="legend-item"><div class="legend-dot" style="background:#4527a0;"></div> Personal (2)</div>
+                        <div class="legend-item"><div class="legend-dot" style="background:#ad1457;"></div> Social (1)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="sf-card">
+                <div class="sf-card-header">
+                    <h2>Recent Activity</h2>
+                </div>
+                <div class="sf-card-body">
+                    <div class="sf-activity-mini">
+                        <div class="act-dot" style="background:var(--sf-upcoming);"></div>
+                        <div class="act-text">
+                            Completed: &ldquo;Create comparison slides&rdquo;
+                            <div class="act-time">Today, 8:30 AM</div>
+                        </div>
+                    </div>
+                    <div class="sf-activity-mini">
+                        <div class="act-dot" style="background:var(--sf-upcoming);"></div>
+                        <div class="act-text">
+                            Completed: &ldquo;Gather Q1 metrics&rdquo;
+                            <div class="act-time">Yesterday, 4:15 PM</div>
+                        </div>
+                    </div>
+                    <div class="sf-activity-mini">
+                        <div class="act-dot" style="background:var(--sf-brand-primary);"></div>
+                        <div class="act-text">
+                            New goal created: &ldquo;Improve presentation skills&rdquo;
+                            <div class="act-time">Yesterday, 10:00 AM</div>
+                        </div>
+                    </div>
+                    <div class="sf-activity-mini">
+                        <div class="act-dot" style="background:var(--sf-today);"></div>
+                        <div class="act-text">
+                            Habit streak: Meditation &mdash; 12 days!
+                            <div class="act-time">Yesterday, 7:00 AM</div>
+                        </div>
+                    </div>
+                    <div class="sf-activity-mini">
+                        <div class="act-dot" style="background:var(--sf-upcoming);"></div>
+                        <div class="act-text">
+                            Goal 90% complete: &ldquo;Create budget tracker&rdquo;
+                            <div class="act-time">2 days ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

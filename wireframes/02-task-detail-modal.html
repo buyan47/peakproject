@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peak Performance - Task Detail Modal (Salesforce Wireframe)</title>
+    <style>
+        :root {
+            --sf-brand-primary: #0176d3;
+            --sf-brand-dark: #014486;
+            --sf-overdue: #ea001e;
+            --sf-today: #fe9339;
+            --sf-upcoming: #2e844a;
+            --sf-border: #e5e5e5;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Salesforce Sans', Arial, sans-serif;
+            margin: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 40px;
+        }
+
+        .wireframe-banner {
+            background: #fffde7;
+            border: 1px dashed #fbc02d;
+            border-radius: 4px;
+            padding: 8px 16px;
+            margin-bottom: 16px;
+            font-size: 12px;
+            color: #5d4037;
+            text-align: center;
+        }
+
+        /* Modal Container */
+        .sf-modal {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+            width: 720px;
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        /* Modal Header */
+        .sf-modal-header {
+            background: #f3f3f3;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--sf-border);
+        }
+
+        .sf-modal-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0;
+            color: #181818;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sf-modal-header .object-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--sf-brand-primary);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+        }
+
+        .sf-modal-header .close-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #706e6b;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+
+        /* Modal Body */
+        .sf-modal-body {
+            padding: 24px;
+        }
+
+        .sf-modal-body .detail-section {
+            margin-bottom: 20px;
+        }
+
+        .sf-modal-body .detail-section h3 {
+            font-size: 13px;
+            font-weight: 700;
+            color: #706e6b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 0 0 12px 0;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--sf-border);
+        }
+
+        /* Form Grid */
+        .sf-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .sf-form-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sf-form-field.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .sf-form-field label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #3e3e3c;
+            margin-bottom: 4px;
+        }
+
+        .sf-form-field .field-value {
+            font-size: 14px;
+            color: #181818;
+            padding: 6px 0;
+        }
+
+        .sf-form-field .field-value a {
+            color: var(--sf-brand-primary);
+            text-decoration: none;
+        }
+
+        .sf-form-field .field-value a:hover {
+            text-decoration: underline;
+        }
+
+        .sf-form-field input,
+        .sf-form-field select,
+        .sf-form-field textarea {
+            border: 1px solid #c9c9c9;
+            border-radius: 4px;
+            padding: 8px 10px;
+            font-size: 13px;
+            color: #181818;
+            font-family: inherit;
+        }
+
+        .sf-form-field textarea {
+            min-height: 60px;
+            resize: vertical;
+        }
+
+        /* Status badge */
+        .status-badge {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge.overdue { background: #fce4e4; color: var(--sf-overdue); }
+        .status-badge.in-progress { background: #e0f2fe; color: var(--sf-brand-primary); }
+        .status-badge.completed { background: #e6f5ea; color: var(--sf-upcoming); }
+
+        /* Priority badge */
+        .priority-badge {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .priority-badge.high { background: #fce4e4; color: var(--sf-overdue); }
+        .priority-badge.medium { background: #fef3e0; color: #b95c00; }
+        .priority-badge.low { background: #e6f5ea; color: var(--sf-upcoming); }
+
+        /* Related List */
+        .sf-related-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f3f3f3;
+            gap: 10px;
+            font-size: 13px;
+        }
+
+        .sf-related-item .item-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        /* Activity Timeline */
+        .sf-activity-item {
+            display: flex;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f3f3f3;
+        }
+
+        .sf-activity-item .timeline-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--sf-brand-primary);
+            margin-top: 4px;
+            flex-shrink: 0;
+        }
+
+        .sf-activity-item .activity-text {
+            font-size: 12px;
+            color: #3e3e3c;
+        }
+
+        .sf-activity-item .activity-text .timestamp {
+            color: #706e6b;
+            font-size: 11px;
+        }
+
+        /* Modal Footer */
+        .sf-modal-footer {
+            background: #f3f3f3;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            border-top: 1px solid var(--sf-border);
+        }
+
+        .sf-modal-footer button {
+            padding: 8px 20px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .sf-modal-footer .btn-cancel {
+            background: white;
+            border: 1px solid #c9c9c9;
+            color: #3e3e3c;
+        }
+
+        .sf-modal-footer .btn-save {
+            background: var(--sf-brand-primary);
+            border: none;
+            color: white;
+        }
+
+        .sf-modal-footer .btn-complete {
+            background: var(--sf-upcoming);
+            border: none;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div>
+    <div class="wireframe-banner">
+        &#128204; WIREFRAME: Salesforce Lightning Experience &mdash; Task Detail / Edit Modal
+    </div>
+
+    <div class="sf-modal">
+        <!-- Modal Header -->
+        <div class="sf-modal-header">
+            <h2>
+                <span class="object-icon">&#9745;</span>
+                Task Detail
+            </h2>
+            <button class="close-btn">&times;</button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="sf-modal-body">
+
+            <!-- Task Information Section -->
+            <div class="detail-section">
+                <h3>Task Information</h3>
+                <div class="sf-form-grid">
+                    <div class="sf-form-field full-width">
+                        <label>Subject</label>
+                        <input type="text" value="Follow up with marketing team on Q1 campaign">
+                    </div>
+                    <div class="sf-form-field">
+                        <label>Status</label>
+                        <select>
+                            <option>Not Started</option>
+                            <option selected>In Progress</option>
+                            <option>Completed</option>
+                            <option>Deferred</option>
+                        </select>
+                    </div>
+                    <div class="sf-form-field">
+                        <label>Priority</label>
+                        <select>
+                            <option selected>High</option>
+                            <option>Medium</option>
+                            <option>Low</option>
+                        </select>
+                    </div>
+                    <div class="sf-form-field">
+                        <label>Due Date</label>
+                        <input type="date" value="2026-01-09">
+                    </div>
+                    <div class="sf-form-field">
+                        <label>Assigned To</label>
+                        <div class="field-value"><a href="#">Buyan Thyagarajan</a></div>
+                    </div>
+                    <div class="sf-form-field full-width">
+                        <label>Description</label>
+                        <textarea>Schedule a meeting with the marketing team to review Q1 campaign metrics and align on next steps for Q2 planning. Prepare summary deck with key KPIs.</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Related Goal Section -->
+            <div class="detail-section">
+                <h3>Related Goal</h3>
+                <div class="sf-related-item">
+                    <div class="item-icon" style="background:#e3f2fd; color:#1565c0;">&#127919;</div>
+                    <div>
+                        <div style="font-weight:600;"><a href="#" style="color:var(--sf-brand-primary); text-decoration:none;">Get promoted to Senior Manager</a></div>
+                        <div style="font-size:11px; color:#706e6b;">Career &amp; Work &bull; 75% complete &bull; Due: Jun 30, 2026</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subtasks Section -->
+            <div class="detail-section">
+                <h3>Subtasks (2 of 3 completed)</h3>
+                <div class="sf-related-item">
+                    <div style="width:18px; height:18px; border:2px solid var(--sf-upcoming); border-radius:3px; display:flex; align-items:center; justify-content:center; color:var(--sf-upcoming); font-size:12px;">&#10003;</div>
+                    <div style="text-decoration:line-through; color:#706e6b;">Gather Q1 metrics from analytics dashboard</div>
+                </div>
+                <div class="sf-related-item">
+                    <div style="width:18px; height:18px; border:2px solid var(--sf-upcoming); border-radius:3px; display:flex; align-items:center; justify-content:center; color:var(--sf-upcoming); font-size:12px;">&#10003;</div>
+                    <div style="text-decoration:line-through; color:#706e6b;">Create comparison slides (Q4 vs Q1)</div>
+                </div>
+                <div class="sf-related-item">
+                    <div style="width:18px; height:18px; border:2px solid #c9c9c9; border-radius:3px;"></div>
+                    <div>Send calendar invite to marketing leads</div>
+                </div>
+            </div>
+
+            <!-- Activity Timeline -->
+            <div class="detail-section">
+                <h3>Activity</h3>
+                <div class="sf-activity-item">
+                    <div class="timeline-dot"></div>
+                    <div class="activity-text">
+                        <strong>Buyan Thyagarajan</strong> changed status to &ldquo;In Progress&rdquo;
+                        <div class="timestamp">Jan 8, 2026 &bull; 3:45 PM</div>
+                    </div>
+                </div>
+                <div class="sf-activity-item">
+                    <div class="timeline-dot" style="background:#706e6b;"></div>
+                    <div class="activity-text">
+                        <strong>System</strong> created this task from goal action plan
+                        <div class="timestamp">Jan 2, 2026 &bull; 9:00 AM</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="sf-modal-footer">
+            <button class="btn-cancel">Cancel</button>
+            <button class="btn-complete">&#10003; Mark Complete</button>
+            <button class="btn-save">Save</button>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

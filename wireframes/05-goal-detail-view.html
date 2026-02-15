@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peak Performance - Goal Detail (Salesforce Wireframe)</title>
+    <style>
+        :root {
+            --sf-brand-primary: #0176d3;
+            --sf-nav-bg: #1b2a4a;
+            --sf-overdue: #ea001e;
+            --sf-today: #fe9339;
+            --sf-upcoming: #2e844a;
+            --sf-border: #e5e5e5;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Salesforce Sans', Arial, sans-serif;
+            margin: 0; background: #f3f3f3; color: #181818;
+        }
+
+        /* Header */
+        .sf-global-header {
+            background: var(--sf-nav-bg); height: 48px; display: flex; align-items: center;
+            padding: 0 16px; color: white; position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .sf-global-header .app-name { font-size: 16px; font-weight: 700; margin-left: 12px; }
+
+        .sf-global-header .waffle-icon {
+            width: 24px; height: 24px; display: grid;
+            grid-template-columns: repeat(3, 6px); grid-template-rows: repeat(3, 6px); gap: 2px;
+        }
+
+        .sf-global-header .waffle-icon span { background: rgba(255,255,255,0.8); border-radius: 1px; }
+
+        .sf-global-header .header-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+
+        .sf-global-header .avatar {
+            width: 32px; height: 32px; border-radius: 50%; background: #5c6bc0;
+            display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600;
+        }
+
+        .sf-global-header .search-box {
+            background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 4px; padding: 6px 12px; color: white; font-size: 13px; width: 300px;
+        }
+
+        .sf-global-header .search-box::placeholder { color: rgba(255,255,255,0.6); }
+
+        /* Tab Bar */
+        .sf-tab-bar {
+            background: var(--sf-brand-primary); height: 40px; display: flex; align-items: stretch;
+            padding: 0 16px; position: fixed; top: 48px; left: 0; right: 0; z-index: 99;
+        }
+
+        .sf-tab-bar a {
+            color: rgba(255,255,255,0.85); text-decoration: none; font-size: 13px;
+            font-weight: 500; padding: 0 16px; display: flex; align-items: center;
+            border-bottom: 3px solid transparent;
+        }
+
+        .sf-tab-bar a:hover { color: white; background: rgba(255,255,255,0.1); }
+        .sf-tab-bar a.active { color: white; font-weight: 700; border-bottom-color: white; }
+
+        /* Main */
+        .sf-main {
+            margin-top: 88px; padding: 16px 24px; max-width: 1200px;
+            margin-left: auto; margin-right: auto;
+        }
+
+        .wireframe-banner {
+            background: #fffde7; border: 1px dashed #fbc02d; border-radius: 4px;
+            padding: 8px 16px; margin-bottom: 16px; font-size: 12px; color: #5d4037; text-align: center;
+        }
+
+        /* Record Detail Header (Salesforce pattern) */
+        .sf-record-header {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .sf-record-header .header-top {
+            padding: 20px 24px;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .sf-record-header .record-icon {
+            width: 48px; height: 48px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; color: white; flex-shrink: 0;
+        }
+
+        .sf-record-header .record-info { flex: 1; }
+
+        .sf-record-header .record-type {
+            font-size: 11px; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.5px; color: #706e6b; margin-bottom: 4px;
+        }
+
+        .sf-record-header .record-title {
+            font-size: 22px; font-weight: 700; margin: 0 0 8px 0;
+        }
+
+        .sf-record-header .record-meta {
+            display: flex; gap: 16px; font-size: 12px; color: #706e6b; flex-wrap: wrap;
+        }
+
+        .sf-record-header .record-meta .meta-item {
+            display: flex; align-items: center; gap: 4px;
+        }
+
+        .sf-record-header .record-actions {
+            display: flex; gap: 8px; flex-shrink: 0;
+        }
+
+        .sf-record-header .record-actions button {
+            padding: 8px 16px; border-radius: 4px; font-size: 13px;
+            font-weight: 600; cursor: pointer;
+        }
+
+        .sf-record-header .btn-outline {
+            background: white; border: 1px solid #c9c9c9; color: #3e3e3c;
+        }
+
+        .sf-record-header .btn-primary {
+            background: var(--sf-brand-primary); border: none; color: white;
+        }
+
+        .sf-record-header .btn-success {
+            background: var(--sf-upcoming); border: none; color: white;
+        }
+
+        /* Status badge */
+        .status-badge {
+            display: inline-block; padding: 3px 12px; border-radius: 12px;
+            font-size: 12px; font-weight: 600;
+        }
+
+        .status-badge.on-track { background: #e6f5ea; color: var(--sf-upcoming); }
+        .status-badge.at-risk { background: #fef3e0; color: #b95c00; }
+        .status-badge.behind { background: #fce4e4; color: var(--sf-overdue); }
+
+        /* Highlights Panel */
+        .sf-highlights {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            border-top: 1px solid var(--sf-border);
+            background: #fafafa;
+        }
+
+        .sf-highlights .highlight-item {
+            padding: 14px 24px; border-right: 1px solid var(--sf-border);
+        }
+
+        .sf-highlights .highlight-item:last-child { border-right: none; }
+
+        .sf-highlights .highlight-item .hl-label {
+            font-size: 11px; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.5px; color: #706e6b; margin-bottom: 4px;
+        }
+
+        .sf-highlights .highlight-item .hl-value {
+            font-size: 16px; font-weight: 700;
+        }
+
+        /* Progress Bar (large) */
+        .sf-progress-large {
+            padding: 16px 24px;
+            border-top: 1px solid var(--sf-border);
+        }
+
+        .sf-progress-large .progress-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .sf-progress-large .progress-header .label {
+            font-size: 12px; font-weight: 600; color: #3e3e3c;
+        }
+
+        .sf-progress-large .progress-header .pct {
+            font-size: 18px; font-weight: 700; color: var(--sf-upcoming);
+        }
+
+        .sf-progress-large .bar {
+            height: 12px; background: #e5e5e5; border-radius: 6px; overflow: hidden;
+        }
+
+        .sf-progress-large .bar-fill {
+            height: 100%; border-radius: 6px;
+        }
+
+        /* Two Column Layout */
+        .sf-two-col {
+            display: grid; grid-template-columns: 2fr 1fr; gap: 16px;
+        }
+
+        /* Card Component */
+        .sf-card {
+            background: white; border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 16px; overflow: hidden;
+        }
+
+        .sf-card-header {
+            padding: 14px 20px; border-bottom: 1px solid var(--sf-border);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+
+        .sf-card-header h2 { font-size: 15px; font-weight: 700; margin: 0; }
+
+        .sf-card-header .card-action {
+            font-size: 12px; color: var(--sf-brand-primary);
+            text-decoration: none; font-weight: 600; cursor: pointer;
+            background: none; border: none;
+        }
+
+        .sf-card-body { padding: 16px 20px; }
+
+        /* Related Tasks Table */
+        .sf-task-table { width: 100%; border-collapse: collapse; }
+
+        .sf-task-table th {
+            text-align: left; font-size: 11px; font-weight: 700;
+            color: #706e6b; text-transform: uppercase; letter-spacing: 0.5px;
+            padding: 8px 10px; border-bottom: 2px solid var(--sf-border);
+        }
+
+        .sf-task-table td {
+            padding: 10px; border-bottom: 1px solid #f3f3f3;
+            font-size: 13px; vertical-align: middle;
+        }
+
+        .sf-task-table tr:hover { background: #f8f8f8; }
+
+        .sf-task-table .task-checkbox {
+            width: 18px; height: 18px; border: 2px solid #c9c9c9;
+            border-radius: 3px; cursor: pointer;
+        }
+
+        .sf-task-table .task-link {
+            color: var(--sf-brand-primary); text-decoration: none; font-weight: 600;
+        }
+
+        .sf-task-table .task-link:hover { text-decoration: underline; }
+
+        .sf-task-table .priority-badge {
+            font-size: 10px; font-weight: 700; padding: 2px 8px;
+            border-radius: 3px; text-transform: uppercase;
+        }
+
+        .sf-task-table .priority-badge.high { background: #fce4e4; color: var(--sf-overdue); }
+        .sf-task-table .priority-badge.medium { background: #fef3e0; color: #b95c00; }
+        .sf-task-table .priority-badge.low { background: #e6f5ea; color: var(--sf-upcoming); }
+
+        .sf-task-table .date-overdue { color: var(--sf-overdue); font-weight: 600; }
+        .sf-task-table .date-today { color: var(--sf-today); font-weight: 600; }
+
+        /* Milestones Timeline */
+        .sf-milestone {
+            display: flex; gap: 16px; padding: 12px 0;
+            border-bottom: 1px solid #f3f3f3;
+        }
+
+        .sf-milestone:last-child { border-bottom: none; }
+
+        .sf-milestone .milestone-marker {
+            width: 28px; height: 28px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; flex-shrink: 0; color: white;
+        }
+
+        .sf-milestone .milestone-marker.completed { background: var(--sf-upcoming); }
+        .sf-milestone .milestone-marker.upcoming { background: #c9c9c9; }
+        .sf-milestone .milestone-marker.current { background: var(--sf-brand-primary); }
+
+        .sf-milestone .milestone-info { flex: 1; }
+
+        .sf-milestone .milestone-name {
+            font-size: 13px; font-weight: 600; margin-bottom: 2px;
+        }
+
+        .sf-milestone .milestone-date {
+            font-size: 11px; color: #706e6b;
+        }
+
+        /* Description / Notes */
+        .sf-description {
+            font-size: 13px; color: #3e3e3c; line-height: 1.6;
+        }
+
+        /* Detail Fields */
+        .sf-detail-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+        }
+
+        .sf-detail-field label {
+            font-size: 11px; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.5px; color: #706e6b; display: block; margin-bottom: 3px;
+        }
+
+        .sf-detail-field .value {
+            font-size: 14px; color: #181818;
+        }
+
+        .sf-detail-field .value a {
+            color: var(--sf-brand-primary); text-decoration: none;
+        }
+
+        /* Notes / Chatter */
+        .sf-chatter-post {
+            padding: 12px 0; border-bottom: 1px solid #f3f3f3;
+            display: flex; gap: 10px;
+        }
+
+        .sf-chatter-post:last-child { border-bottom: none; }
+
+        .sf-chatter-post .post-avatar {
+            width: 28px; height: 28px; border-radius: 50%; background: #5c6bc0;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px; color: white; flex-shrink: 0; font-weight: 600;
+        }
+
+        .sf-chatter-post .post-content { flex: 1; }
+
+        .sf-chatter-post .post-author {
+            font-size: 12px; font-weight: 700; color: var(--sf-brand-primary);
+        }
+
+        .sf-chatter-post .post-time {
+            font-size: 11px; color: #706e6b; margin-left: 8px; font-weight: 400;
+        }
+
+        .sf-chatter-post .post-text {
+            font-size: 13px; color: #3e3e3c; margin-top: 4px; line-height: 1.5;
+        }
+
+        .sf-chatter-input {
+            display: flex; gap: 10px; padding-top: 12px;
+        }
+
+        .sf-chatter-input textarea {
+            flex: 1; border: 1px solid #c9c9c9; border-radius: 4px;
+            padding: 8px 10px; font-size: 13px; font-family: inherit;
+            min-height: 40px; resize: vertical;
+        }
+
+        .sf-chatter-input button {
+            background: var(--sf-brand-primary); color: white; border: none;
+            border-radius: 4px; padding: 8px 16px; font-size: 13px;
+            font-weight: 600; cursor: pointer; align-self: flex-end;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="sf-global-header">
+    <div class="waffle-icon">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+    </div>
+    <span class="app-name">Peak Performance Tracker</span>
+    <input type="text" class="search-box" placeholder="Search tasks, goals, habits...">
+    <div class="header-right">
+        <span style="cursor:pointer;">&#x1f514;</span>
+        <span style="cursor:pointer;">&#x2753;</span>
+        <span style="cursor:pointer;">&#x2699;</span>
+        <div class="avatar">BT</div>
+    </div>
+</div>
+
+<!-- Tab Bar -->
+<div class="sf-tab-bar">
+    <a href="01-tasks-view.html">Home</a>
+    <a href="04-dashboard-view.html">Dashboard</a>
+    <a href="03-goals-list-view.html" class="active">Goals</a>
+    <a href="01-tasks-view.html">Tasks</a>
+    <a href="#">Habits</a>
+    <a href="#">Vision Board</a>
+    <a href="#">Journal</a>
+    <a href="#">Reports</a>
+</div>
+
+<!-- Main -->
+<div class="sf-main">
+    <div class="wireframe-banner">
+        &#128204; WIREFRAME: Salesforce Lightning Experience &mdash; Goal Record Detail Page
+    </div>
+
+    <!-- Breadcrumb -->
+    <div style="font-size:12px; color:#706e6b; margin-bottom:12px;">
+        <a href="03-goals-list-view.html" style="color:var(--sf-brand-primary); text-decoration:none;">Goals</a>
+        &nbsp;&rsaquo;&nbsp;
+        <a href="#" style="color:var(--sf-brand-primary); text-decoration:none;">Career &amp; Work</a>
+        &nbsp;&rsaquo;&nbsp;
+        <span style="color:#181818; font-weight:600;">Get promoted to Senior Manager</span>
+    </div>
+
+    <!-- Record Detail Header -->
+    <div class="sf-record-header">
+        <div class="header-top">
+            <div class="record-icon" style="background:#1565c0;">&#127919;</div>
+            <div class="record-info">
+                <div class="record-type">Goal &bull; Career &amp; Work</div>
+                <h1 class="record-title">Get promoted to Senior Manager</h1>
+                <div class="record-meta">
+                    <span class="meta-item"><span class="status-badge on-track">On Track</span></span>
+                    <span class="meta-item">&#128197; Due: Jun 30, 2026</span>
+                    <span class="meta-item">&#128100; Owner: Buyan Thyagarajan</span>
+                    <span class="meta-item">&#9200; Created: Jan 1, 2026</span>
+                </div>
+            </div>
+            <div class="record-actions">
+                <button class="btn-outline">Edit</button>
+                <button class="btn-outline">Clone</button>
+                <button class="btn-primary">+ Add Task</button>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="sf-progress-large">
+            <div class="progress-header">
+                <span class="label">Overall Progress</span>
+                <span class="pct">75%</span>
+            </div>
+            <div class="bar">
+                <div class="bar-fill" style="width:75%; background:var(--sf-upcoming);"></div>
+            </div>
+        </div>
+
+        <!-- Highlights -->
+        <div class="sf-highlights">
+            <div class="highlight-item">
+                <div class="hl-label">Active Tasks</div>
+                <div class="hl-value">5</div>
+            </div>
+            <div class="highlight-item">
+                <div class="hl-label" style="color:var(--sf-overdue);">Overdue Tasks</div>
+                <div class="hl-value" style="color:var(--sf-overdue);">3</div>
+            </div>
+            <div class="highlight-item">
+                <div class="hl-label">Completed Tasks</div>
+                <div class="hl-value" style="color:var(--sf-upcoming);">12</div>
+            </div>
+            <div class="highlight-item">
+                <div class="hl-label">Days Remaining</div>
+                <div class="hl-value">135</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Two Column Layout -->
+    <div class="sf-two-col">
+        <!-- Left Column -->
+        <div>
+            <!-- Related Tasks -->
+            <div class="sf-card">
+                <div class="sf-card-header">
+                    <h2>Related Tasks (8)</h2>
+                    <button class="card-action">+ New Task</button>
+                </div>
+                <div class="sf-card-body" style="padding:0;">
+                    <table class="sf-task-table">
+                        <thead>
+                            <tr>
+                                <th style="width:30px;"></th>
+                                <th>Task Name</th>
+                                <th style="width:70px;">Priority</th>
+                                <th style="width:90px;">Due Date</th>
+                                <th style="width:90px;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><div class="task-checkbox"></div></td>
+                                <td><a href="#" class="task-link">Follow up with marketing team on Q1 campaign</a></td>
+                                <td><span class="priority-badge high">HIGH</span></td>
+                                <td class="date-overdue">Jan 9</td>
+                                <td><span class="status-badge behind" style="font-size:11px;">Overdue</span></td>
+                            </tr>
+                            <tr>
+                                <td><div class="task-checkbox"></div></td>
+                                <td><a href="#" class="task-link">Review annual performance self-assessment</a></td>
+                                <td><span class="priority-badge high">HIGH</span></td>
+                                <td class="date-overdue">Jan 12</td>
+                                <td><span class="status-badge behind" style="font-size:11px;">Overdue</span></td>
+                            </tr>
+                            <tr>
+                                <td><div class="task-checkbox"></div></td>
+                                <td><a href="#" class="task-link">Prepare slides for stakeholder meeting</a></td>
+                                <td><span class="priority-badge high">HIGH</span></td>
+                                <td class="date-overdue">Jan 18</td>
+                                <td><span class="status-badge behind" style="font-size:11px;">Overdue</span></td>
+                            </tr>
+                            <tr>
+                                <td><div class="task-checkbox"></div></td>
+                                <td><a href="#" class="task-link">Weekly 1:1 with direct reports</a></td>
+                                <td><span class="priority-badge high">HIGH</span></td>
+                                <td class="date-today">Today</td>
+                                <td><span class="status-badge at-risk" style="font-size:11px;">Today</span></td>
+                            </tr>
+                            <tr>
+                                <td><div class="task-checkbox"></div></td>
+                                <td><a href="#" class="task-link">Draft Q1 team objectives document</a></td>
+                                <td><span class="priority-badge high">HIGH</span></td>
+                                <td>Feb 1</td>
+                                <td><span class="status-badge on-track" style="font-size:11px;">Active</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div style="padding:10px 20px; text-align:center;">
+                        <a href="#" style="color:var(--sf-brand-primary); text-decoration:none; font-size:12px; font-weight:600;">
+                            View All 8 Tasks &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Milestones -->
+            <div class="sf-card">
+                <div class="sf-card-header">
+                    <h2>Milestones</h2>
+                    <button class="card-action">+ Add Milestone</button>
+                </div>
+                <div class="sf-card-body">
+                    <div class="sf-milestone">
+                        <div class="milestone-marker completed">&#10003;</div>
+                        <div class="milestone-info">
+                            <div class="milestone-name">Complete leadership training program</div>
+                            <div class="milestone-date">Completed: Jan 5, 2026</div>
+                        </div>
+                    </div>
+                    <div class="sf-milestone">
+                        <div class="milestone-marker completed">&#10003;</div>
+                        <div class="milestone-info">
+                            <div class="milestone-name">Get positive feedback from skip-level manager</div>
+                            <div class="milestone-date">Completed: Jan 15, 2026</div>
+                        </div>
+                    </div>
+                    <div class="sf-milestone">
+                        <div class="milestone-marker current">3</div>
+                        <div class="milestone-info">
+                            <div class="milestone-name" style="color:var(--sf-brand-primary);">Lead Q1 strategic planning sessions</div>
+                            <div class="milestone-date">Target: Feb 15, 2026 &bull; <strong>In Progress</strong></div>
+                        </div>
+                    </div>
+                    <div class="sf-milestone">
+                        <div class="milestone-marker upcoming">4</div>
+                        <div class="milestone-info">
+                            <div class="milestone-name">Present Q1 results to executive team</div>
+                            <div class="milestone-date">Target: Apr 15, 2026</div>
+                        </div>
+                    </div>
+                    <div class="sf-milestone">
+                        <div class="milestone-marker upcoming">5</div>
+                        <div class="milestone-info">
+                            <div class="milestone-name">Formal promotion review meeting</div>
+                            <div class="milestone-date">Target: Jun 15, 2026</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notes / Chatter -->
+            <div class="sf-card">
+                <div class="sf-card-header">
+                    <h2>Notes &amp; Collaboration</h2>
+                </div>
+                <div class="sf-card-body">
+                    <div class="sf-chatter-input" style="border-bottom:1px solid #f3f3f3; padding-bottom:12px; margin-bottom:4px;">
+                        <textarea placeholder="Write an update or note..."></textarea>
+                        <button>Post</button>
+                    </div>
+                    <div class="sf-chatter-post">
+                        <div class="post-avatar">BT</div>
+                        <div class="post-content">
+                            <span class="post-author">Buyan Thyagarajan</span>
+                            <span class="post-time">Jan 20, 2026 &bull; 4:30 PM</span>
+                            <div class="post-text">Had a productive 1:1 with my manager today. She mentioned that the Q1 planning sessions will be critical for demonstrating leadership readiness. Need to prepare thoroughly.</div>
+                        </div>
+                    </div>
+                    <div class="sf-chatter-post">
+                        <div class="post-avatar">BT</div>
+                        <div class="post-content">
+                            <span class="post-author">Buyan Thyagarajan</span>
+                            <span class="post-time">Jan 10, 2026 &bull; 9:15 AM</span>
+                            <div class="post-text">Completed the leadership training program ahead of schedule. Key takeaway: focus on delegation and team development as primary promotion criteria.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Details Sidebar -->
+        <div>
+            <!-- Goal Details -->
+            <div class="sf-card">
+                <div class="sf-card-header">
+                    <h2>Goal Details</h2>
+                    <button class="card-action">Edit</button>
+                </div>
+                <div class="sf-card-body">
+                    <div class="sf-detail-grid">
+                        <div class="sf-detail-field">
+                            <label>Category</label>
+                            <div class="value">Career &amp; Work</div>
+                        </div>
+                        <div class="sf-detail-field">
+                            <label>Priority</label>
+                            <div class="value"><span class="priority-badge high" style="font-size:11px;">HIGH</span></div>
+                        </div>
+                        <div class="sf-detail-field">
+                            <label>Start Date</label>
+                            <div class="value">Jan 1, 2026</div>
+                        </div>
+                        <div class="sf-detail-field">
+                            <label>Due Date</label>
+                            <div class="value">Jun 30, 2026</div>
+                        </div>
+                        <div class="sf-detail-field">
+                            <label>Status</label>
+                            <div class="value"><span class="status-badge on-track">On Track</span></div>
+                        </div>
+                        <div class="sf-detail-field">
+                            <label>Progress</label>
+                            <div class="value">75%</div>
+                        </div>
+                        <div class="sf-detail-field" style="grid-column:1/-1;">
+                            <label>Owner</label>
+                            <div class="value"><a href="#">Buyan Thyagarajan</a></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="sf-card">
+                <div class="sf-card-header">
+                    <h2>Description</h2>
+                </div>
+                <div class="sf-card-body">
+                    <div class="sf-description">
+                        Achieve promotion to Senior Manager level by demonstrating leadership capabilities,
+                        delivering strong Q1 results, and completing all required training and development milestones.
+                        Key focus areas: team development, strategic planning, and cross-functional collaboration.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Results / Measures -->
+            <div class="sf-card">
+                <div class="sf-card-header">
+                    <h2>Key Results</h2>
+                    <button class="card-action">+ Add</button>
+                </div>
+                <div class="sf-card-body">
+                    <div style="padding:8px 0; border-bottom:1px solid #f3f3f3;">
+                        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">
+                            <span style="font-weight:600;">Team satisfaction score &ge; 4.5</span>
+                            <span style="font-weight:700; color:var(--sf-upcoming);">4.3</span>
+                        </div>
+                        <div style="height:6px; background:#e5e5e5; border-radius:3px; overflow:hidden;">
+                            <div style="width:86%; height:100%; background:var(--sf-upcoming); border-radius:3px;"></div>
+                        </div>
+                    </div>
+                    <div style="padding:8px 0; border-bottom:1px solid #f3f3f3;">
+                        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">
+                            <span style="font-weight:600;">Complete 3 cross-team projects</span>
+                            <span style="font-weight:700; color:var(--sf-today);">2 / 3</span>
+                        </div>
+                        <div style="height:6px; background:#e5e5e5; border-radius:3px; overflow:hidden;">
+                            <div style="width:66%; height:100%; background:var(--sf-today); border-radius:3px;"></div>
+                        </div>
+                    </div>
+                    <div style="padding:8px 0;">
+                        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">
+                            <span style="font-weight:600;">Deliver Q1 revenue target</span>
+                            <span style="font-weight:700; color:var(--sf-upcoming);">$1.2M / $1.5M</span>
+                        </div>
+                        <div style="height:6px; background:#e5e5e5; border-radius:3px; overflow:hidden;">
+                            <div style="width:80%; height:100%; background:var(--sf-upcoming); border-radius:3px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Related Documents -->
+            <div class="sf-card">
+                <div class="sf-card-header">
+                    <h2>Documents</h2>
+                    <button class="card-action">+ Upload</button>
+                </div>
+                <div class="sf-card-body">
+                    <div style="display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid #f3f3f3;">
+                        <span style="font-size:16px;">&#128196;</span>
+                        <div>
+                            <div style="font-size:13px; font-weight:600;"><a href="#" style="color:var(--sf-brand-primary); text-decoration:none;">Q1_Planning_Deck.pptx</a></div>
+                            <div style="font-size:11px; color:#706e6b;">Updated Jan 18, 2026</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px; padding:6px 0;">
+                        <span style="font-size:16px;">&#128196;</span>
+                        <div>
+                            <div style="font-size:13px; font-weight:600;"><a href="#" style="color:var(--sf-brand-primary); text-decoration:none;">Leadership_Training_Cert.pdf</a></div>
+                            <div style="font-size:11px; color:#706e6b;">Uploaded Jan 5, 2026</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

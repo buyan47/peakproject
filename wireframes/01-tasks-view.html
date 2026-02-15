@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peak Performance - Tasks View (Salesforce Wireframe)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/design-system/2.24.4/styles/salesforce-lightning-design-system.min.css">
+    <style>
+        :root {
+            --sf-brand-primary: #0176d3;
+            --sf-brand-dark: #014486;
+            --sf-nav-bg: #1b2a4a;
+            --sf-nav-active: #0d47a1;
+            --sf-overdue: #ea001e;
+            --sf-today: #fe9339;
+            --sf-upcoming: #2e844a;
+            --sf-border: #e5e5e5;
+            --sf-bg-light: #f3f3f3;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Salesforce Sans', Arial, sans-serif;
+            margin: 0;
+            background: #f3f3f3;
+            color: #181818;
+        }
+
+        /* === SALESFORCE GLOBAL HEADER === */
+        .sf-global-header {
+            background: var(--sf-nav-bg);
+            height: 48px;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .sf-global-header .app-name {
+            font-size: 16px;
+            font-weight: 700;
+            margin-left: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .sf-global-header .waffle-icon {
+            width: 24px;
+            height: 24px;
+            display: grid;
+            grid-template-columns: repeat(3, 6px);
+            grid-template-rows: repeat(3, 6px);
+            gap: 2px;
+            cursor: pointer;
+        }
+
+        .sf-global-header .waffle-icon span {
+            background: rgba(255,255,255,0.8);
+            border-radius: 1px;
+        }
+
+        .sf-global-header .header-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .sf-global-header .header-right .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #5c6bc0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .sf-global-header .search-box {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 4px;
+            padding: 6px 12px 6px 32px;
+            color: white;
+            font-size: 13px;
+            width: 300px;
+            outline: none;
+        }
+
+        .sf-global-header .search-box::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+
+        /* === SALESFORCE TAB BAR (Navigation) === */
+        .sf-tab-bar {
+            background: var(--sf-brand-primary);
+            height: 40px;
+            display: flex;
+            align-items: stretch;
+            padding: 0 16px;
+            position: fixed;
+            top: 48px;
+            left: 0;
+            right: 0;
+            z-index: 99;
+            overflow-x: auto;
+        }
+
+        .sf-tab-bar a {
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+            transition: all 0.15s;
+        }
+
+        .sf-tab-bar a:hover {
+            color: white;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .sf-tab-bar a.active {
+            color: white;
+            font-weight: 700;
+            border-bottom-color: white;
+        }
+
+        /* === MAIN LAYOUT === */
+        .sf-main-layout {
+            margin-top: 88px;
+            display: flex;
+            min-height: calc(100vh - 88px);
+        }
+
+        /* === LEFT SIDEBAR: Goal Categories === */
+        .sf-sidebar {
+            width: 280px;
+            min-width: 280px;
+            background: white;
+            border-right: 1px solid var(--sf-border);
+            overflow-y: auto;
+            padding: 0;
+        }
+
+        .sf-sidebar .sidebar-header {
+            padding: 16px 16px 12px;
+            border-bottom: 1px solid var(--sf-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sf-sidebar .sidebar-header h2 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #181818;
+            margin: 0;
+        }
+
+        .sf-sidebar .sidebar-header .btn-new {
+            background: var(--sf-brand-primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .sf-category {
+            border-bottom: 1px solid var(--sf-border);
+        }
+
+        .sf-category-header {
+            display: flex;
+            align-items: center;
+            padding: 10px 16px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: #3e3e3c;
+            transition: background 0.1s;
+        }
+
+        .sf-category-header:hover {
+            background: #f3f3f3;
+        }
+
+        .sf-category-header .chevron {
+            margin-right: 8px;
+            font-size: 10px;
+            color: #706e6b;
+            transition: transform 0.15s;
+        }
+
+        .sf-category-header.expanded .chevron {
+            transform: rotate(90deg);
+        }
+
+        .sf-category-header .cat-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            margin-right: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .sf-category-header .goal-count {
+            margin-left: auto;
+            background: #e5e5e5;
+            color: #706e6b;
+            border-radius: 10px;
+            padding: 1px 8px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .sf-goal-list {
+            padding: 0;
+        }
+
+        .sf-goal-item {
+            padding: 8px 16px 8px 48px;
+            font-size: 12px;
+            color: #444;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: background 0.1s;
+        }
+
+        .sf-goal-item:hover {
+            background: #f3f3f3;
+        }
+
+        .sf-goal-item .progress-ring {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid #d8d8d8;
+            margin-right: 8px;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .sf-goal-item .progress-ring.p25 { border-color: var(--sf-overdue); border-top-color: #d8d8d8; }
+        .sf-goal-item .progress-ring.p50 { border-color: var(--sf-today); border-top-color: #d8d8d8; border-right-color: #d8d8d8; }
+        .sf-goal-item .progress-ring.p75 { border-color: var(--sf-upcoming); border-top-color: #d8d8d8; }
+
+        /* === MAIN CONTENT AREA === */
+        .sf-content {
+            flex: 1;
+            padding: 16px 24px;
+            overflow-y: auto;
+        }
+
+        /* Page Header */
+        .sf-page-header {
+            background: white;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sf-page-header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0;
+            color: #181818;
+        }
+
+        .sf-page-header .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sf-page-header .btn-primary {
+            background: var(--sf-brand-primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .sf-page-header .btn-icon {
+            background: white;
+            border: 1px solid #c9c9c9;
+            border-radius: 4px;
+            padding: 7px 10px;
+            cursor: pointer;
+            color: #706e6b;
+            font-size: 13px;
+        }
+
+        /* Filter / View Controls */
+        .sf-filter-bar {
+            background: white;
+            border-radius: 8px;
+            padding: 12px 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .sf-filter-bar .filter-tabs {
+            display: flex;
+            border: 1px solid #c9c9c9;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .sf-filter-bar .filter-tab {
+            padding: 6px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            border: none;
+            background: white;
+            color: #706e6b;
+            cursor: pointer;
+            border-right: 1px solid #c9c9c9;
+        }
+
+        .sf-filter-bar .filter-tab:last-child { border-right: none; }
+
+        .sf-filter-bar .filter-tab.active {
+            background: var(--sf-brand-primary);
+            color: white;
+        }
+
+        .sf-filter-bar .filter-select {
+            padding: 6px 28px 6px 10px;
+            border: 1px solid #c9c9c9;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #3e3e3c;
+            background: white;
+            appearance: auto;
+            cursor: pointer;
+        }
+
+        .sf-filter-bar .search-tasks {
+            margin-left: auto;
+            padding: 6px 12px;
+            border: 1px solid #c9c9c9;
+            border-radius: 4px;
+            font-size: 12px;
+            width: 200px;
+        }
+
+        /* Task Section Groups */
+        .sf-task-section {
+            margin-bottom: 16px;
+        }
+
+        .sf-task-section-header {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            gap: 8px;
+        }
+
+        .sf-task-section-header .section-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .sf-task-section-header .section-indicator.overdue { background: var(--sf-overdue); }
+        .sf-task-section-header .section-indicator.today { background: var(--sf-today); }
+        .sf-task-section-header .section-indicator.upcoming { background: var(--sf-upcoming); }
+
+        .sf-task-section-header h3 {
+            font-size: 14px;
+            font-weight: 700;
+            margin: 0;
+            color: #181818;
+        }
+
+        .sf-task-section-header .task-count {
+            background: #e5e5e5;
+            color: #706e6b;
+            border-radius: 10px;
+            padding: 2px 10px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Task Cards */
+        .sf-task-card {
+            background: white;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: box-shadow 0.15s;
+            border-left: 4px solid transparent;
+        }
+
+        .sf-task-card:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.14);
+        }
+
+        .sf-task-card.overdue { border-left-color: var(--sf-overdue); }
+        .sf-task-card.today { border-left-color: var(--sf-today); }
+        .sf-task-card.upcoming { border-left-color: var(--sf-upcoming); }
+
+        .sf-task-card .task-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #c9c9c9;
+            border-radius: 4px;
+            flex-shrink: 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+
+        .sf-task-card .task-checkbox:hover {
+            border-color: var(--sf-brand-primary);
+            background: #f0f7ff;
+        }
+
+        .sf-task-card .task-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .sf-task-card .task-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #181818;
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sf-task-card .task-meta {
+            font-size: 11px;
+            color: #706e6b;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sf-task-card .task-meta .goal-badge {
+            background: #eef4ff;
+            color: var(--sf-brand-primary);
+            padding: 1px 8px;
+            border-radius: 3px;
+            font-weight: 500;
+        }
+
+        .sf-task-card .task-date {
+            font-size: 12px;
+            color: #706e6b;
+            white-space: nowrap;
+            font-weight: 500;
+        }
+
+        .sf-task-card .task-date.overdue-text { color: var(--sf-overdue); font-weight: 600; }
+        .sf-task-card .task-date.today-text { color: var(--sf-today); font-weight: 600; }
+
+        .sf-task-card .task-priority {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 3px;
+            text-transform: uppercase;
+        }
+
+        .sf-task-card .task-priority.high { background: #fce4e4; color: var(--sf-overdue); }
+        .sf-task-card .task-priority.medium { background: #fef3e0; color: #b95c00; }
+        .sf-task-card .task-priority.low { background: #e6f5ea; color: var(--sf-upcoming); }
+
+        .sf-task-card .task-actions {
+            display: flex;
+            gap: 4px;
+            opacity: 0;
+            transition: opacity 0.15s;
+        }
+
+        .sf-task-card:hover .task-actions {
+            opacity: 1;
+        }
+
+        .sf-task-card .task-actions button {
+            background: none;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            padding: 4px 6px;
+            cursor: pointer;
+            color: #706e6b;
+            font-size: 12px;
+        }
+
+        .sf-task-card .task-actions button:hover {
+            background: #f3f3f3;
+            border-color: #c9c9c9;
+        }
+
+        /* Summary cards */
+        .sf-summary-strip {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .sf-summary-card {
+            flex: 1;
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        .sf-summary-card .count {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .sf-summary-card .count.overdue { color: var(--sf-overdue); }
+        .sf-summary-card .count.today { color: var(--sf-today); }
+        .sf-summary-card .count.upcoming { color: var(--sf-upcoming); }
+        .sf-summary-card .count.total { color: var(--sf-brand-primary); }
+
+        .sf-summary-card .label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #706e6b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        /* Wireframe annotation */
+        .wireframe-banner {
+            background: #fffde7;
+            border: 1px dashed #fbc02d;
+            border-radius: 4px;
+            padding: 8px 16px;
+            margin-bottom: 16px;
+            font-size: 12px;
+            color: #5d4037;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ============================================ -->
+<!-- SALESFORCE GLOBAL HEADER                     -->
+<!-- ============================================ -->
+<div class="sf-global-header">
+    <div class="waffle-icon">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+    </div>
+    <span class="app-name">Peak Performance Tracker</span>
+    <input type="text" class="search-box" placeholder="Search tasks, goals, habits...">
+    <div class="header-right">
+        <span style="cursor:pointer;">&#x1f514;</span>
+        <span style="cursor:pointer;">&#x2753;</span>
+        <span style="cursor:pointer;">&#x2699;</span>
+        <div class="avatar">BT</div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SALESFORCE NAVIGATION TAB BAR                -->
+<!-- ============================================ -->
+<div class="sf-tab-bar">
+    <a href="01-tasks-view.html">Home</a>
+    <a href="04-dashboard-view.html">Dashboard</a>
+    <a href="03-goals-list-view.html">Goals</a>
+    <a href="01-tasks-view.html" class="active">Tasks</a>
+    <a href="#">Habits</a>
+    <a href="#">Vision Board</a>
+    <a href="#">Journal</a>
+    <a href="#">Reports</a>
+</div>
+
+<!-- ============================================ -->
+<!-- MAIN LAYOUT                                  -->
+<!-- ============================================ -->
+<div class="sf-main-layout">
+
+    <!-- ======================================== -->
+    <!-- LEFT SIDEBAR: Goals by Category          -->
+    <!-- ======================================== -->
+    <div class="sf-sidebar">
+        <div class="sidebar-header">
+            <h2>My Goals</h2>
+            <button class="btn-new">+ New Goal</button>
+        </div>
+
+        <!-- Career & Work -->
+        <div class="sf-category">
+            <div class="sf-category-header expanded">
+                <span class="chevron">&#9654;</span>
+                <span class="cat-icon" style="background:#1565c0;">&#128188;</span>
+                Career &amp; Work
+                <span class="goal-count">3</span>
+            </div>
+            <div class="sf-goal-list">
+                <div class="sf-goal-item">
+                    <div class="progress-ring p75"></div>
+                    Get promoted to Senior Manager
+                </div>
+                <div class="sf-goal-item">
+                    <div class="progress-ring p50"></div>
+                    Complete Salesforce certification
+                </div>
+                <div class="sf-goal-item">
+                    <div class="progress-ring p25"></div>
+                    Improve presentation skills
+                </div>
+            </div>
+        </div>
+
+        <!-- Education & Learning -->
+        <div class="sf-category">
+            <div class="sf-category-header expanded">
+                <span class="chevron">&#9654;</span>
+                <span class="cat-icon" style="background:#6a1b9a;">&#127891;</span>
+                Education &amp; Learning
+                <span class="goal-count">2</span>
+            </div>
+            <div class="sf-goal-list">
+                <div class="sf-goal-item">
+                    <div class="progress-ring p50"></div>
+                    Learn Lightning Web Components
+                </div>
+                <div class="sf-goal-item">
+                    <div class="progress-ring p25"></div>
+                    Read 24 books this year
+                </div>
+            </div>
+        </div>
+
+        <!-- Family & Relationships -->
+        <div class="sf-category">
+            <div class="sf-category-header">
+                <span class="chevron">&#9654;</span>
+                <span class="cat-icon" style="background:#c62828;">&#10084;</span>
+                Family &amp; Relationships
+                <span class="goal-count">2</span>
+            </div>
+        </div>
+
+        <!-- Finance & Wealth -->
+        <div class="sf-category">
+            <div class="sf-category-header">
+                <span class="chevron">&#9654;</span>
+                <span class="cat-icon" style="background:#2e7d32;">&#128176;</span>
+                Finance &amp; Wealth
+                <span class="goal-count">3</span>
+            </div>
+        </div>
+
+        <!-- Fun & Recreation -->
+        <div class="sf-category">
+            <div class="sf-category-header">
+                <span class="chevron">&#9654;</span>
+                <span class="cat-icon" style="background:#e65100;">&#127928;</span>
+                Fun &amp; Recreation
+                <span class="goal-count">1</span>
+            </div>
+        </div>
+
+        <!-- Health & Fitness -->
+        <div class="sf-category">
+            <div class="sf-category-header expanded">
+                <span class="chevron">&#9654;</span>
+                <span class="cat-icon" style="background:#00838f;">&#128170;</span>
+                Health &amp; Fitness
+                <span class="goal-count">2</span>
+            </div>
+            <div class="sf-goal-list">
+                <div class="sf-goal-item">
+                    <div class="progress-ring p50"></div>
+                    Run a half marathon
+                </div>
+                <div class="sf-goal-item">
+                    <div class="progress-ring p75"></div>
+                    Meditate daily for 6 months
+                </div>
+            </div>
+        </div>
+
+        <!-- Personal Development -->
+        <div class="sf-category">
+            <div class="sf-category-header">
+                <span class="chevron">&#9654;</span>
+                <span class="cat-icon" style="background:#4527a0;">&#127775;</span>
+                Personal Development
+                <span class="goal-count">2</span>
+            </div>
+        </div>
+
+        <!-- Social & Community -->
+        <div class="sf-category">
+            <div class="sf-category-header">
+                <span class="chevron">&#9654;</span>
+                <span class="cat-icon" style="background:#ad1457;">&#129309;</span>
+                Social &amp; Community
+                <span class="goal-count">1</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================== -->
+    <!-- MAIN CONTENT: Active Tasks               -->
+    <!-- ======================================== -->
+    <div class="sf-content">
+        <div class="wireframe-banner">
+            &#128204; WIREFRAME: Salesforce Lightning Experience &mdash; Tasks View (Active Tasks by Timeline)
+        </div>
+
+        <!-- Page Header -->
+        <div class="sf-page-header">
+            <h1>Active Tasks</h1>
+            <div class="header-actions">
+                <button class="btn-icon" title="List View">&#9776;</button>
+                <button class="btn-icon" title="Kanban View">&#9638;&#9638;</button>
+                <button class="btn-icon" title="Calendar View">&#128197;</button>
+                <button class="btn-primary">+ New Task</button>
+            </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="sf-filter-bar">
+            <div class="filter-tabs">
+                <button class="filter-tab active">Active</button>
+                <button class="filter-tab">Completed</button>
+                <button class="filter-tab">All</button>
+            </div>
+            <select class="filter-select">
+                <option>View by: Timeline</option>
+                <option>View by: Goal</option>
+                <option>View by: Priority</option>
+                <option>View by: Category</option>
+            </select>
+            <select class="filter-select">
+                <option>All Goals</option>
+                <option>Career &amp; Work</option>
+                <option>Education &amp; Learning</option>
+                <option>Health &amp; Fitness</option>
+            </select>
+            <select class="filter-select">
+                <option>All Priorities</option>
+                <option>High</option>
+                <option>Medium</option>
+                <option>Low</option>
+            </select>
+            <input type="text" class="search-tasks" placeholder="Search tasks...">
+        </div>
+
+        <!-- Summary Strip -->
+        <div class="sf-summary-strip">
+            <div class="sf-summary-card">
+                <div class="count overdue">8</div>
+                <div class="label">Overdue</div>
+            </div>
+            <div class="sf-summary-card">
+                <div class="count today">3</div>
+                <div class="label">Due Today</div>
+            </div>
+            <div class="sf-summary-card">
+                <div class="count upcoming">12</div>
+                <div class="label">Upcoming</div>
+            </div>
+            <div class="sf-summary-card">
+                <div class="count total">23</div>
+                <div class="label">Total Active</div>
+            </div>
+        </div>
+
+        <!-- ============================== -->
+        <!-- OVERDUE TASKS                  -->
+        <!-- ============================== -->
+        <div class="sf-task-section">
+            <div class="sf-task-section-header">
+                <div class="section-indicator overdue"></div>
+                <h3>Overdue</h3>
+                <span class="task-count">8 tasks</span>
+            </div>
+
+            <div class="sf-task-card overdue">
+                <div class="task-checkbox"></div>
+                <div class="task-info">
+                    <div class="task-name">Follow up with marketing team on Q1 campaign</div>
+                    <div class="task-meta">
+                        <span class="goal-badge">Career &amp; Work</span>
+                        <span>Get promoted to Senior Manager</span>
+                    </div>
+                </div>
+                <span class="task-priority high">High</span>
+                <span class="task-date overdue-text">Jan 9</span>
+                <div class="task-actions">
+                    <button title="Edit">&#9998;</button>
+                    <button title="Reschedule">&#128197;</button>
+                    <button title="More">&#8943;</button>
+                </div>
+            </div>
+
+            <div class="sf-task-card overdue">
+                <div class="task-checkbox"></div>
+                <div class="task-info">
+                    <div class="task-name">Review annual performance self-assessment</div>
+                    <div class="task-meta">
+                        <span class="goal-badge">Career &amp; Work</span>
+                        <span>Get promoted to Senior Manager</span>
+                    </div>
+                </div>
+                <span class="task-priority high">High</span>
+                <span class="task-date overdue-text">Jan 12</span>
+                <div class="task-actions">
+                    <button title="Edit">&#9998;</button>
+                    <button title="Reschedule">&#128197;</button>
+                    <button title="More">&#8943;</button>
+                </div>
+            </div>
+
+            <div class="sf-task-card overdue">
+                <div class="task-checkbox"></div>
+                <div class="task-info">
+                    <div class="task-name">Complete Trailhead module: Lightning App Builder</div>
+                    <div class="task-meta">
+                        <span class="goal-badge">Education</span>
+                        <span>Learn Lightning Web Components</span>
+                    </div>
+                </div>
+                <span class="task-priority medium">Med</span>
+                <span class="task-date overdue-text">Jan 14</span>
+                <div class="task-actions">
+                    <button title="Edit">&#9998;</button>
+                    <button title="Reschedule">&#128197;</button>
+                    <button title="More">&#8943;</button>
+                </div>
+            </div>
+
+            <div class="sf-task-card overdue">
+                <div class="task-checkbox"></div>
+                <div class="task-info">
+                    <div class="task-name">Schedule dentist appointment</div>
+                    <div class="task-meta">
+                        <span class="goal-badge">Health</span>
+                        <span>Run a half marathon</span>
+                    </div>
+                </div>
+                <span class="task-priority low">Low</span>
+                <span class="task-date overdue-text">Jan 15</span>
+                <div class="task-actions">
+                    <button title="Edit">&#9998;</button>
+                    <button title="Reschedule">&#128197;</button>
+                    <button title="More">&#8943;</button>
+                </div>
+            </div>
+
+            <div class="sf-task-card overdue">
+                <div class="task-checkbox"></div>
+                <div class="task-info">
+                    <div class="task-name">Prepare slides for stakeholder meeting</div>
+                    <div class="task-meta">
+                        <span class="goal-badge">Career &amp; Work</span>
+                        <span>Improve presentation skills</span>
+                    </div>
+                </div>
+                <span class="task-priority high">High</span>
+                <span class="task-date overdue-text">Jan 18</span>
+                <div class="task-actions">
+                    <button title="Edit">&#9998;</button>
+                    <button title="Reschedule">&#128197;</button>
+                    <button title="More">&#8943;</button>
+                </div>
+            </div>
+
+            <div class="sf-task-card overdue">
+                <div class="task-checkbox"></div>
+                <div class="task-info">
+                    <div class="task-name">Submit expense report for conference</div>
+                    <div class="task-meta">
+                        <span class="goal-badge">Finance</span>
+                        <span>Build emergency fund</span>
+                    </div>
+                </div>
+                <span class="task-priority medium">Med</span>
+                <span class="task-date overdue-text">Jan 20</span>
+                <div class="task-actions">
+                    <button title="Edit">&#9998;</button>
+                    <button title="Reschedule">&#128197;</button>
+                    <button title="More">&#8943;</button>
+                </div>
+            </div>
+
+            <div class="sf-task-card overdue">
+                <div class="task-checkbox"></div>
+                <div class="task-info">
+                    <div class="task-name">Research LWC testing frameworks</div>
+                    <div class="task-meta">
+                        <span class="goal-badge">Education</span>
+                        <span>Learn Lightning Web Components</span>
+                    </div>
+                </div>
+                <span class="task-priority medium">Med</span>
+                <span class="task-date overdue-text">Jan 21</span>
+                <div class="task-actions">
+                    <button title="Edit">&#9998;</button>
+                    <button title="Reschedule">&#128197;</button>
+                    <button title="More">&#8943;</button>
+                </div>
+            </div>
+
+            <div class="sf-task-card overdue">
+                <div class="task-checkbox"></div>
+                <div class="task-info">
+                    <div class="task-name">Update resume with latest certifications</div>
+                    <div class="task-meta">
+                        <span class="goal-badge">Career &amp; Work</span>
+                        <span>Complete Salesforce certification</span>
+                    </div>
+                </div>
+                <span class="task-priority low">Low</span>
+                <span class="task-date overdue-text">Jan 22</span>
+                <div class="task-actions">
+                    <button title="Edit">&#9998;</button>
+                    <button title="Reschedule">&#128197;</button>
+                    <button title="More">&#8943;</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================== -->
+        <!-- TODAY'S TASKS                  -->
+        <!-- ============================== -->
+        <div class="sf-task-section">
+            <div class="sf-task-section-header">
+                <div class="section-indicator today"></div>
+                <h3>Due Today</h3>
+                <span class="task-count">3 tasks</span>
+            </div>
+
+            <div class="sf-task-card today">
+                <div class="task-checkbox"></div>
+                <div class="task-info">
+                    <div class="task-name">Morning meditation &mdash; 20 minutes</div>
+                    <div class="task-meta">
+                        <span class="goal-badge">Health</span>
+                        <span>Meditate daily for 6 months</span>
+                    </div>
+                </div>
+                <span class="task-priority medium">Med</span>
+                <span class="task-date today-text">Today</span>
+                <div class="task-actions">
+                    <button title="Edit">&#9998;</button>
+                    <button title="Reschedule">&#128197;</button>
+                    <button title="More">&#8943;</button>
+                </div>
+            </div>
+
+            <div class="sf-task-card today">
+                <div class="task-checkbox"></div>
+                <div class="task-info">
+                    <div class="task-name">Weekly 1:1 with direct reports</div>
+                    <div class="task-meta">
+                        <span class="goal-badge">Career &amp; Work</span>
+                        <span>Get promoted to Senior Manager</span>
+                    </div>
+                </div>
+                <span class="task-priority high">High</span>
+                <span class="task-date today-text">Today</span>
+                <div class="task-actions">
+                    <button title="Edit">&#9998;</button>
+                    <button title="Reschedule">&#128197;</button>
+                    <button title="More">&#8943;</button>
+                </div>
+            </div>
+
+            <div class="sf-task-card today">
+                <div class="task-checkbox"></div>
+                <div class="task-info">
+                    <div class="task-name">Read chapter 5 of &ldquo;Atomic Habits&rdquo;</div>
+                    <div class="task-meta">
+                        <span class="goal-badge">Education</span>
+                        <span>Read 24 books this year</span>
+                    </div>
+                </div>
+                <span class="task-priority low">Low</span>
+                <span class="task-date today-text">Today</span>
+                <div class="task-actions">
+                    <button title="Edit">&#9998;</button>
+                    <button title="Reschedule">&#128197;</button>
+                    <button title="More">&#8943;</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================== -->
+        <!-- UPCOMING TASKS                 -->
+        <!-- ============================== -->
+        <div class="sf-task-section">
+            <div class="sf-task-section-header">
+                <div class="section-indicator upcoming"></div>
+                <h3>Upcoming</h3>
+                <span class="task-count">12 tasks</span>
+            </div>
+
+            <div class="sf-task-card upcoming">
+                <div class="task-checkbox"></div>
+                <div class="task-info">
+                    <div class="task-name">Register for Salesforce Admin exam</div>
+                    <div class="task-meta">
+                        <span class="goal-badge">Education</span>
+                        <span>Complete Salesforce certification</span>
+                    </div>
+                </div>
+                <span class="task-priority high">High</span>
+                <span class="task-date">Jan 28</span>
+                <div class="task-actions">
+                    <button title="Edit">&#9998;</button>
+                    <button title="Reschedule">&#128197;</button>
+                    <button title="More">&#8943;</button>
+                </div>
+            </div>
+
+            <div class="sf-task-card upcoming">
+                <div class="task-checkbox"></div>
+                <div class="task-info">
+                    <div class="task-name">Plan weekend 10K training run</div>
+                    <div class="task-meta">
+                        <span class="goal-badge">Health</span>
+                        <span>Run a half marathon</span>
+                    </div>
+                </div>
+                <span class="task-priority medium">Med</span>
+                <span class="task-date">Jan 29</span>
+                <div class="task-actions">
+                    <button title="Edit">&#9998;</button>
+                    <button title="Reschedule">&#128197;</button>
+                    <button title="More">&#8943;</button>
+                </div>
+            </div>
+
+            <div class="sf-task-card upcoming">
+                <div class="task-checkbox"></div>
+                <div class="task-info">
+                    <div class="task-name">Draft Q1 team objectives document</div>
+                    <div class="task-meta">
+                        <span class="goal-badge">Career &amp; Work</span>
+                        <span>Get promoted to Senior Manager</span>
+                    </div>
+                </div>
+                <span class="task-priority high">High</span>
+                <span class="task-date">Feb 1</span>
+                <div class="task-actions">
+                    <button title="Edit">&#9998;</button>
+                    <button title="Reschedule">&#128197;</button>
+                    <button title="More">&#8943;</button>
+                </div>
+            </div>
+
+            <div class="sf-task-card upcoming">
+                <div class="task-checkbox"></div>
+                <div class="task-info">
+                    <div class="task-name">Set up automated savings transfer</div>
+                    <div class="task-meta">
+                        <span class="goal-badge">Finance</span>
+                        <span>Build emergency fund</span>
+                    </div>
+                </div>
+                <span class="task-priority medium">Med</span>
+                <span class="task-date">Feb 3</span>
+                <div class="task-actions">
+                    <button title="Edit">&#9998;</button>
+                    <button title="Reschedule">&#128197;</button>
+                    <button title="More">&#8943;</button>
+                </div>
+            </div>
+
+            <div class="sf-task-card upcoming">
+                <div class="task-checkbox"></div>
+                <div class="task-info">
+                    <div class="task-name">Complete LWC playground exercises</div>
+                    <div class="task-meta">
+                        <span class="goal-badge">Education</span>
+                        <span>Learn Lightning Web Components</span>
+                    </div>
+                </div>
+                <span class="task-priority low">Low</span>
+                <span class="task-date">Feb 7</span>
+                <div class="task-actions">
+                    <button title="Edit">&#9998;</button>
+                    <button title="Reschedule">&#128197;</button>
+                    <button title="More">&#8943;</button>
+                </div>
+            </div>
+
+            <div style="text-align:center; padding:12px; color:#706e6b; font-size:12px;">
+                + 7 more upcoming tasks &mdash; <a href="#" style="color:var(--sf-brand-primary);">View All</a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>
